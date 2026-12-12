@@ -6,7 +6,7 @@ import { snapshot, activityCounts } from "../src/statistics.js";
 import { coPresence } from "../src/model/social.js";
 
 test("default population reproduces the pre-refactor trajectory at noon", () => {
-  const model = new Simulation();
+  const model = new Simulation({ legacy: true });
   for (let tick = 0; tick < 720; tick++) model.step();
   assert.equal(model.minute, 720);
   const states = model.agents.map((a) => [

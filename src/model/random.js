@@ -7,5 +7,5 @@ export function randomStream(initial) {
   function pick(a) {
     return a[Math.floor(rand() * a.length)];
   }
-  return { rand, pick };
+  return { rand, pick, state: () => seed };
 }

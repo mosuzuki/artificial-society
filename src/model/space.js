@@ -54,3 +54,18 @@ export function move(a, dt) {
     }
   }
 }
+
+// Geometry is shared; changing resource conditions belong to individual worlds.
+places.forEach(Object.freeze);
+Object.freeze(places);
+export function travel(a, p) {
+  if (a.goal === p) return 0;
+  let { x, z } = a,
+    d = 0;
+  for (const [u, v] of route(a, p)) {
+    d += Math.hypot(x - u, z - v);
+    x = u;
+    z = v;
+  }
+  return d / a.speed;
+}

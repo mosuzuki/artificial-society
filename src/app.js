@@ -1,3 +1,4 @@
+import {inspect} from "./inspect.js";
 import { Simulation, stepMinutes } from "./model/engine.js";
 import { activityCounts, snapshot } from "./statistics.js";
 import { createView } from "./visualization.js";
@@ -75,6 +76,7 @@ function frame(now) {
       a.fatigue.toFixed(0) +
       "<br>Social preference: " +
       a.social.toFixed(2);
+    $("person").append(document.createTextNode(JSON.stringify(inspect(a),null,2)));
   } else $("person").textContent = "Click a resident.";
   requestAnimationFrame(frame);
 }

@@ -7,7 +7,7 @@ export function activityCounts(agents) {
 }
 export function snapshot(model) {
   return {
-    modelVersion: "0.2.0",
+    modelVersion: "0.3.0",
     seed: model.seed,
     stepMinutes,
     tick: model.tick,
