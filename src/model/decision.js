@@ -3,7 +3,7 @@ import { context } from "./learning.js";
 import { places, route } from "./space.js";
 import { append, retrieve } from "./memory.js";
 import { body } from "./health.js";
-import { perceive, motivate, options } from "./cognition.js";
+import { perceive, motivate, options, agenda } from "./cognition.js";
 
 const highest = (rows, key) =>
   rows.reduce((x, y) => (x[key] >= y[key] ? x : y));
@@ -83,6 +83,10 @@ export function evaluate(s) {
       novelty: b ? 0 : 10 * p.curiosity,
       commitment: s.previous[0] === target ? 10 * p.planning : 0,
       inertia: target === v.here ? 6 * f.satisfaction : 0,
+      agenda:
+        action === s.agenda.action
+          ? 16 * p.planning * Math.min(1, (v.minute - s.agenda.started) / 720)
+          : 0,
       variation: s.noise[i],
     };
     for (const k in components) if (components[k] === 0) components[k] = 0;
@@ -116,6 +120,7 @@ export function decide(a, w, peers) {
       0,
     ),
     previous: a.plan,
+    agenda: agenda(a, minute),
     recalled,
     actions,
     noise: actions.map(() => random.rand() * 6),

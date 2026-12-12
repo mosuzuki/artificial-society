@@ -55,6 +55,7 @@ export function showControl(w) {
         pair("Estimated tokens", ai.tokens + " / " + ai.config.tokens) +
         pair("Total wait", Math.round(ai.elapsed) + " ms") +
         pair("Cache hits", ai.hits) +
+        pair("Budget skips", ai.skipped ?? 0) +
         pair("Errors", ai.failures) +
         pair("Log entries dropped", ai.dropped) +
         ai.errors

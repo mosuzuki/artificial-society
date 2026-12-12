@@ -34,7 +34,15 @@ test("1 body, traits and local conditions independently affect choice", () => {
   for (const t of results) assert.notEqual(t.selected, base.selected);
 });
 test("2 recall changes a decision at identical perception", () => {
-  const base = choose(() => {});
+  const base = choose((a, w) =>
+    remember(a, 355, w.config.memory, {
+      event: "experience",
+      outcome: 0,
+      crowd: 2,
+      importance: 1,
+      emotionalSignificance: 0,
+    }),
+  );
   const other = choose((a, w) =>
     remember(a, 355, w.config.memory, {
       event: "experience",
@@ -45,7 +53,7 @@ test("2 recall changes a decision at identical perception", () => {
     }),
   );
   console.log("memory", base.selected, other.selected);
-  assert.deepEqual(base.state.perception.near, other.state.perception.near);
+  assert.deepEqual(base.state.perception, other.state.perception);
   assert.notEqual(other.selected, base.selected);
   assert.equal(other.state.recalled[0].id, 1);
 });

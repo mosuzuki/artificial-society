@@ -50,7 +50,6 @@ export class Simulation {
     this.lost = 0;
     if (!legacy) seedTies(this);
     this.pairs = coPresence(this.agents);
-    if (this.tick) record(this);
   }
   step() {
     this.tick++;

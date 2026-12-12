@@ -148,6 +148,7 @@ import("./visualization.js")
       select(i);
       activate("person");
     });
+    $("view").querySelector("canvas").hidden = fast;
   })
   .catch((e) => notify("3D unavailable · " + e.message));
 

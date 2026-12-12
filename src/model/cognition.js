@@ -137,3 +137,37 @@ export function options(a) {
       minutes: travel(a, p),
     }));
 }
+
+// Rolling one-day commitments survive multiple activity choices. Reassess feasibility on new evidence.
+export function agenda(a, minute) {
+  const old = a.agenda;
+  const p = a.personality;
+  const viable =
+    old &&
+    minute < old.deadline &&
+    a.health >= 60 &&
+    (old.action === "work"
+      ? a.resources < old.threshold
+      : old.action === "park"
+        ? a.contacts < old.threshold
+        : a.energy < old.threshold);
+  if (viable) return old;
+  const action =
+    a.health < 60 || a.energy < 25
+      ? "home"
+      : a.resources < 20 + 20 * p.planning
+        ? "work"
+        : "park";
+  const threshold =
+    action === "work"
+      ? 35 + 25 * p.planning
+      : action === "home"
+        ? 80
+        : a.contacts + 1 + Math.floor(p.sociability * 5);
+  return (a.agenda = {
+    action,
+    threshold,
+    started: minute,
+    deadline: minute + 1440,
+  });
+}

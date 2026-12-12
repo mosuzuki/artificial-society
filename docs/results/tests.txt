@@ -1,0 +1,58 @@
+
+> artificial-society@0.3.0 test
+> node --test
+
+{ calls: 2, applied: 1, tokens: 1517 }
+✔ 7 bounded provider, revalidation, fallback, deterministic applied-action replay (98.694381ms)
+✔ bounded scientist commands, detached data, root is protected (25.502646ms)
+baseline and interventions [ 24, 1, 22, 22 ]
+memory 24 22
+✔ 1 body, traits and local conditions independently affect choice (10.189184ms)
+✔ 2 recall changes a decision at identical perception (2.069429ms)
+✔ memory bounded, consolidated and forgotten (0.466821ms)
+{ moving: 61, tick: 1417, rng: 3379137434, bytes: 1742579 }
+{ i: 0, changed: 29, resources: -11.081940230636441 }
+{ i: 1, changed: 36, resources: -12.59822415588539 }
+✔ 5 resume JSON during travel, including pending rewards and RNG (919.593155ms)
+✔ 6 three forks, two paired replicates (506.712617ms)
+✔ Observation cannot modify the world (31.796139ms)
+✔ default population reproduces the pre-refactor trajectory at noon (148.994394ms)
+✔ replay, bounds and conservation across a day boundary (426.02449ms)
+✔ co-presence counts unordered stationary pairs (0.352359ms)
+[
+  {
+    policy: 'learning',
+    shock: true,
+    visits: 553,
+    affected: 73,
+    share: 0.13200723327305605,
+    negative: 70
+  },
+  {
+    policy: 'utility',
+    shock: true,
+    visits: 535,
+    affected: 77,
+    share: 0.14392523364485982,
+    negative: 0
+  },
+  {
+    policy: 'learning',
+    shock: false,
+    visits: 543,
+    affected: 244,
+    share: 0.44935543278084716,
+    negative: 20
+  }
+]
+{ initial: 0.7126643318717834, trust: 1, count: 6, forwarded: 0.7 }
+✔ 3 shop supply shock compared to no bandit and unchanged world (2046.191964ms)
+✔ 4 repeated contacts form ties and information is relayed (1.244629ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2219.910038

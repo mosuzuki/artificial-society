@@ -10,6 +10,7 @@ export function inspect(a) {
     Goals: a.goals,
     Intention: a.intention,
     Plan: a.plan,
+    "Day plan": a.agenda ?? null,
     "Decision traces": a.traces.slice().reverse(),
     Episodes: a.memory.episodic.slice().reverse(),
     Semantic: a.memory.semantic,

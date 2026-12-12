@@ -117,6 +117,7 @@ export function inputFor(s) {
     recalled,
     actions,
     previous,
+    agenda,
   } = s;
   return structuredClone({
     id,
@@ -130,6 +131,7 @@ export function inputFor(s) {
     recalled,
     actions,
     previous,
+    agenda,
     constraints: {
       speed: body.speed,
       resources: body.resources,
@@ -201,7 +203,7 @@ async function request(ai, rt, input, minute) {
     else {
       const estimate = Math.ceil(key.length / 4) + 256;
       if (ai.tokens + estimate > c.tokens || ai.calls >= c.calls) {
-        report(ai, id, minute, "Budget exhausted");
+        ai.skipped = (ai.skipped ?? 0) + 1;
         return;
       }
       ai.calls++;

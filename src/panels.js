@@ -200,7 +200,7 @@ function network(a, w) {
   );
 }
 export function panel(tab, a, w) {
-  const fn = { person, monitor, social }[tab];
+  const fn = { person, monitor, social: network }[tab];
   if (!fn) return;
   const el = $(tab);
   const opened = Array.from(el.querySelectorAll("details"), (d) => [
