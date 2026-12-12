@@ -1,3 +1,10 @@
+import {
+  setup,
+  options,
+  islandPanel,
+  clearAnalysis,
+  resident,
+} from "./island-ui.js";
 import { sync, control, showControl } from "./control.js";
 import { laboratory } from "./lab.js";
 import { Simulation, stepMinutes } from "./model/engine.js";
@@ -5,7 +12,7 @@ import { snapshot, activityCounts } from "./statistics.js";
 import { $, esc, panel } from "./panels.js";
 let model = new Simulation(),
   selected = 0,
-  tab = "person",
+  tab = "island",
   paused = false,
   fast = false,
   follow = false,
@@ -35,7 +42,14 @@ function activate(name) {
     b.classList.toggle("on", active);
     $(b.dataset.tab).hidden = !active;
   }
-  $("agentBar").hidden = !["person", "monitor", "social"].includes(name);
+  $("agentBar").hidden = ![
+    "person",
+    "monitor",
+    "social",
+    "mobility",
+    "contacts",
+    "analytics",
+  ].includes(name);
   document.querySelector(".scroll").scrollTop = 0;
   updated = -Infinity;
 }
@@ -66,12 +80,19 @@ $("fast").onclick = () => {
 };
 function replace(world) {
   model = world;
+  clearAnalysis();
+  $("resident").max = world.agents.length;
+  $("facility").replaceChildren(new Option("All shops", ""));
+  for (const p of world.island.places.filter((p) => p.type === 2))
+    $("facility").add(new Option("Shop " + p.id, p.id));
   sync(world);
   $("notice").textContent = "";
   for (const key of ["interval", "frames"]) $(key).value = model.config[key];
   $("aggregate").checked = model.config.aggregate;
   select(selected);
   $("seed").value = model.seed;
+  $("islandSeed").value = model.seed;
+  $("ai-count").max = model.agents.length;
   acc = 0;
   prev = performance.now();
 }
@@ -103,7 +124,7 @@ function update() {
   $("stats").innerHTML = Object.entries({
     population: model.agents.length,
     ...activityCounts(model.agents),
-    pairs: model.pairs,
+    "Site pairs": model.pairs,
   })
     .map(
       ([k, v]) =>
@@ -115,7 +136,8 @@ function update() {
     )
     .join("");
   if (tab === "ai") showControl(model);
-  panel(tab, model.agents[selected], model);
+  islandPanel(tab, model, model.agents[selected]);
+  panel(tab, model.agents[selected], model, resident);
 }
 function frame(now) {
   const dt = Math.min(0.1, (now - prev) / 1000);
@@ -134,8 +156,8 @@ function frame(now) {
       }
     }
   }
-  if (!fast && render) render(model, selected, follow);
-  if (now - updated > 500) {
+  if (!fast && render) render(model, selected, follow, options(tab));
+  if (updated === -Infinity || (!paused && now - updated > 650)) {
     update();
     updated = now;
   }
@@ -144,7 +166,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 import("./visualization.js")
   .then(({ createView }) => {
-    render = createView($("view"), model.agents.length, (i) => {
+    render = createView($("view"), (i) => {
       select(i);
       activate("person");
     });
@@ -163,3 +185,24 @@ laboratory(
 );
 
 control(() => model, download);
+
+activate("island");
+setup(
+  () => model,
+  (w) => {
+    replace(w);
+    paused = true;
+    $("pause").textContent = "Resume";
+  },
+  download,
+  () => selected,
+);
+$("cut").onclick = () => $("cut").classList.toggle("on");
+$("all").onclick = () => {
+  if (follow) $("follow").click();
+  render?.reset();
+};
+$("plus").onclick = () => render?.zoom(0.65);
+$("minus").onclick = () => render?.zoom(1.5);
+for (const id of ["placeFilter", "layer", "focus", "heat"])
+  $(id).onchange = () => (updated = -Infinity);

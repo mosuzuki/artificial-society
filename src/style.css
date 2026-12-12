@@ -367,3 +367,168 @@ form select {
   color: var(--mint);
   overflow-wrap: anywhere;
 }
+#view {
+  overflow: hidden;
+}
+.maptag,
+.maptools {
+  position: absolute;
+  z-index: 2;
+}
+.maptag {
+  transform: translate(-50%, -145%);
+  font-size: 11px;
+  background: #0b2535e0;
+  color: white;
+  border: 1px solid #ccffef66;
+  padding: 4px 8px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px #08233233;
+}
+.maptools {
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 5px;
+}
+.maptools button {
+  padding: 7px 11px;
+  background: #122d3be8;
+  color: white;
+}
+.maptools .on {
+  background: var(--mint);
+  color: var(--bg);
+}
+nav button {
+  padding: 11px 3px;
+}
+#agentBar {
+  flex-wrap: wrap;
+}
+#geography,
+#design,
+#filters,
+#measure {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#filters select,
+#design select,
+form select {
+  color: #eaf4fa;
+}
+#table,
+#bands {
+  width: 100%;
+  margin: 7px 0;
+}
+#measure label,
+#geography label {
+  font-variant-numeric: tabular-nums;
+}
+#islandLive h2 {
+  margin-top: 0;
+}
+.big {
+  font-size: 23px;
+  color: var(--mint);
+  font-weight: 600;
+}
+.datagrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.datagrid div {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px;
+}
+.datagrid b {
+  font-size: 19px;
+  display: block;
+  font-weight: 550;
+}
+.datagrid small {
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 10px;
+}
+.swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 2px;
+}
+.tablewrap {
+  overflow: auto;
+  max-height: 290px;
+}
+table {
+  font-size: 12px;
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+}
+th,
+td {
+  padding: 6px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+th {
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--bg);
+}
+th:first-child {
+  text-align: left;
+}
+#measure input,
+#geography input {
+  color: white;
+}
+#analysis .meter span {
+  width: 120px;
+}
+#analysis .meter b {
+  width: 56px;
+}
+#contactLive,
+#transportLive {
+  overflow-wrap: anywhere;
+}
+#contacts p {
+  margin-top: 10px;
+}
+#analysis .pair span {
+  text-transform: none;
+}
+@media (max-width: 820px) {
+  .maptools {
+    right: 5px;
+    top: 5px;
+    gap: 3px;
+  }
+  .maptools button,
+  .maptag {
+    font-size: 10px;
+    padding: 3px 5px;
+  }
+  #mapLabel {
+    max-width: 48%;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  nav button {
+    padding: 8px 2px;
+  }
+  #tip {
+    display: none;
+  }
+  .maptag {
+    transform: translate(-50%, -80%);
+  }
+}

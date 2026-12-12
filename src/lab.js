@@ -2,7 +2,7 @@ import { $, pair, esc } from "./panels.js";
 import { restore, snapshot } from "./statistics.js";
 import { fork, difference } from "./experiment.js";
 import { csv } from "./data.js";
-import { groups } from "./model/space.js";
+
 import { observe } from "./observation.js";
 
 function db(method, ...args) {
@@ -130,6 +130,8 @@ export function laboratory(current, load, download) {
       "supply",
       "contact",
       "facility",
+      "first",
+      "last",
       "headway",
       "vehicles",
       "capacity",

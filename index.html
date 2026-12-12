@@ -19,7 +19,7 @@
         </svg>
         <div>
           <h1>Artificial Society Laboratory</h1>
-          <small>MODEL 0.3 · SYNTHETIC TOWN</small>
+          <small>MODEL 0.4 · ISLAND WORLD</small>
         </div>
       </div>
       <div class="row">
@@ -39,13 +39,27 @@
           <div id="mapLabel">
             <span id="runState"></span><span id="worldName"></span>
           </div>
-          <div id="tip">Drag to orbit · Scroll to zoom · Select a resident</div>
+          <div class="maptools">
+            <button id="all" title="Island overview">Island</button
+            ><button id="plus" aria-label="Zoom in">+</button
+            ><button id="minus" aria-label="Zoom out">−</button>
+            <button id="cut">Interiors</button>
+          </div>
+          <div id="tip">
+            Drag to orbit · Shift-drag to pan · Click a district to zoom
+          </div>
         </div>
         <div id="stats"></div>
       </section>
       <aside>
         <nav>
-          <button data-tab="person" class="on">Agent</button
+          <button data-tab="island" class="on">Island</button
+          ><button data-tab="mobility">Mobility</button
+          ><button data-tab="contacts">Contacts</button
+          ><button data-tab="analytics">Analytics</button>
+        </nav>
+        <nav>
+          <button data-tab="person">Agent</button
           ><button data-tab="monitor">Cognition</button
           ><button data-tab="social">Network</button>
           <button data-tab="lab">Lab</button>
@@ -66,7 +80,110 @@
             ><button id="next" aria-label="Next resident">›</button
             ><button id="follow">Follow</button>
           </div>
-          <section id="person"></section>
+          <section id="island">
+            <div id="islandLive"></div>
+            <h3>New closed population</h3>
+            <form id="geography"></form>
+            <p class="note">
+              Density = population / land area. Set density to calculate area.
+              Site count must fit the districts. Creating a new island replaces
+              the current run and pauses at tick zero.
+            </p>
+            <h3>Contact definition</h3>
+            <form id="measure"></form>
+            <label
+              >Distance bands · metres <input id="bands" value="1,2,5,10"
+            /></label>
+            <p class="note">
+              One tick is 30 seconds. The default records near pairs within 2 m
+              and room sharing separately, every 2 ticks.
+            </p>
+            <button class="primary" id="create">Create island</button>
+            <p class="note" id="newStatus"></p>
+          </section>
+          <section id="mobility" hidden><div id="transportLive"></div></section>
+          <section id="contacts" hidden>
+            <h2>Contact view</h2>
+            <div class="row">
+              <select id="layer" aria-label="Contact layer">
+                <option value="near">Proximity</option>
+                <option value="shared">Shared space</option></select
+              ><select id="placeFilter" aria-label="Contact context"></select>
+            </div>
+            <p>
+              <label
+                ><input type="checkbox" id="focus" />Selected resident
+                only</label
+              >
+              <label
+                ><input type="checkbox" id="heat" checked />Density map</label
+              >
+            </p>
+            <p class="note">
+              Yellow &lt; 5 min · Orange 5–15 min · Red ≥ 15 min. Up to 600
+              lines and 500 density cells. Interiors reveal residents inside
+              buildings.
+            </p>
+            <div id="contactLive"></div>
+          </section>
+          <section id="analytics" hidden>
+            <h2>Contact analytics</h2>
+            <form id="filters">
+              <label
+                >Time window<select id="window">
+                  <option value="today">Today</option>
+                  <option value="60">Last hour</option>
+                  <option value="1440">Last 24 hours</option>
+                  <option value="10080">Last 7 days</option>
+                  <option value="all">From start</option>
+                </select></label
+              >
+              <label
+                >Event class<select id="eventClass">
+                  <option value="near">Proximity</option>
+                  <option value="shared">Shared space</option>
+                  <option value="interaction">Interaction</option>
+                  <option value="physical">Physical touch</option>
+                </select></label
+              >
+              <label>Context<select id="category"></select></label
+              ><label>Group by<select id="axis"></select></label>
+              <label
+                >Matrix value<select id="stat">
+                  <option value="count">Total count</option>
+                  <option value="minutes">Total minutes</option>
+                  <option value="countPerPerson">Count / person</option>
+                  <option value="dailyRate">Count / person-day</option>
+                  <option value="dailyMinutes">Min / person-day</option>
+                  <option value="standardized">Count / possible pair</option>
+                </select></label
+              >
+              <label>Edge weight<select id="weight"></select></label>
+            </form>
+            <button id="calculate" class="primary">
+              Calculate at current tick
+            </button>
+            <p class="note">
+              Totals count unordered pairs. Each matrix records both directions.
+              Values stay fixed until recalculated.
+            </p>
+            <div id="analysis"></div>
+            <div id="centrality"></div>
+            <h3>Research tables</h3>
+            <select id="table" aria-label="Research table"></select>
+            <div class="row">
+              <button id="tableCSV">Save CSV</button
+              ><button id="tableJSON">Save JSON</button>
+            </div>
+            <p class="note">
+              Exports use current time. Events include all four classes in the
+              chosen window and context. Trips, OD, vehicle, occupancy and
+              trajectory tables use retained records. OD is cumulative. Use Lab
+              for a full checkpoint.
+            </p>
+            <p class="note" id="fileStatus"></p>
+          </section>
+          <section id="person" hidden></section>
           <section id="monitor" hidden></section>
           <section id="social" hidden></section>
           <section id="ai" hidden>
@@ -171,6 +288,10 @@
               /><button id="import">Import</button>
             </div>
             <h3>Branch from saved checkpoint</h3>
+            <p class="note">
+              Leave an intervention blank to keep it unchanged. Clear the
+              default supply of 0 to isolate other changes.
+            </p>
             <form id="design" onsubmit="return false;">
               <label
                 >Shop supply (0–1)

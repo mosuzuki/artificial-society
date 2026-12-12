@@ -87,7 +87,13 @@ export class Simulation {
       }
       metabolism(a, stepMinutes, this.minute, this.environment[a.goal.id]);
     }
-    if (this.tick % 30 === 0) socialize(this, rooms.values());
+    if (this.tick % 30 === 0)
+      socialize(
+        this,
+        this.island
+          ? rooms.values()
+          : [...rooms.keys()].sort((x, y) => x - y).map((id) => rooms.get(id)),
+      );
     for (const a of this.agents) {
       if (!a.route.length && a.next <= this.minute) {
         const peers = rooms.get(space(a));

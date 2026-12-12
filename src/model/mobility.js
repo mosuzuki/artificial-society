@@ -35,6 +35,7 @@ export function fleet(g) {
     for (let i = 0; i < line.vehicles; i++) {
       const { x, z } = stop(g, d),
         period = line.headway * line.vehicles;
+      if (c.first + i * line.headway > c.last) break;
       buses.push({
         id: buses.length,
         routeId: d,
@@ -74,13 +75,13 @@ function estimate(w, a, to) {
     walk = footSpeed(a, c);
   const direct = path(g, from.node, to.node);
   const doors = 23 * g.scale * 2;
-  const km = direct.distance + doors;
-  const cost = km / walk,
+  const walkDistance = direct.distance + doors;
+  const cost = walkDistance / walk,
     wet = 1 + 0.6 * c.rain + (0.9 * a.fatigue) / 100;
   const score = cost * wet;
   const result = {
     mode: "walk",
-    distance: km,
+    distance: walkDistance,
     minutes: cost,
     walkCost: score,
     fare: 0,
@@ -101,17 +102,32 @@ function estimate(w, a, to) {
   const ride = path(g, ...line.stops, "bus").distance,
     wait = line.headway / 2;
   const penalty = a.transport.penalty[d] ?? 0;
+  const crowd =
+    dist(a, stop(g, from.district)) <= 85 * g.scale
+      ? w.agents.reduce(
+          (n, b) =>
+            n +
+            Number(
+              b.mode === "wait" &&
+                b.trip.origin === from.district &&
+                b.trip.line === d,
+            ),
+          0,
+        ) / c.capacity
+      : 0;
   const expected = (left + right + doors) / walk + ride / 140 + wait;
   const busCost =
     ((left + right + doors) / walk) * wet +
     ride / 140 +
     wait * (1.2 - 0.6 * a.personality.patience) +
     c.fare * (1 + 10 / (a.resources + 1)) +
+    4 * crowd +
     penalty -
     13 * a.transport.preference;
   Object.assign(result, {
     line: d,
     busCost,
+    crowd,
     wait,
     penalty,
     expected,
@@ -197,7 +213,9 @@ export function depart(w, a, choice) {
     learn: a.pending.learn,
   };
   a.route = [
-    ...[[from.x, from.z, -1], door(from), approach(g, from)],
+    [from.x, a.z, -1],
+    door(from),
+    approach(g, from),
     ...edges(g, from.node, via ? g.zones[from.district].stop : to.node),
   ];
   if (!via) a.route.push(door(to));
@@ -213,6 +231,7 @@ function advance(g, obj, speed, dt) {
     const d = Math.hypot(obj.x - x, obj.z - z),
       delta = Math.min(v * dt, d);
     if (delta >= d) {
+      if (obj.trail) append(obj.trail, [x, z], 100);
       obj.x = x;
       obj.z = z;
       obj.route.shift();
@@ -328,9 +347,10 @@ function pedestrian(w, a, dt) {
   p.occupancy++;
   a.mode = "enter";
   a.room = p.type === 0 ? g.households[a.household].room : a.i % p.rooms;
+  const [x, z] = roomPoint(p, a.room, a.i);
   a.route = [
-    [p.x, p.z, -1],
-    [...roomPoint(p, a.room, a.i), -1],
+    [p.x, z, -1],
+    [x, z, -1],
   ];
 }
 function finalFrom(g, d, p) {
@@ -345,6 +365,7 @@ function vehicle(w, b, queue, dt) {
     for (const a of queue ?? []) {
       if (a.mode !== "wait" || a.trip.line !== d || a.trip.origin !== b.at)
         continue;
+      if (a.resources < g.c.fare) continue;
       if (b.passengers.length >= b.capacity) {
         a.trip.denied = (a.trip.denied ?? 0) + 1;
         w.transit.denied++;
@@ -377,6 +398,7 @@ function vehicle(w, b, queue, dt) {
   for (const i of b.passengers) {
     const a = w.agents[i];
     a.x = b.x;
+    append(a.trail, [b.x, b.z], 100);
     a.z = b.z;
     a.trip.distance += delta;
     a.trip.ride += dt;

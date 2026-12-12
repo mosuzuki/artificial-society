@@ -307,10 +307,10 @@ export function geography(population, params) {
   return g;
 }
 export function roomPoint(p, room, i) {
-  const cols = Math.ceil(Math.sqrt(p.rooms)),
+  const cols = p.rooms === 1 ? 1 : 2,
     rows = Math.ceil(p.rooms / cols);
-  const dx = (((room % cols) + 0.5) / cols - 0.5) * p.width * 0.86,
-    dz = ((Math.floor(room / cols) + 0.5) / rows - 0.5) * p.depth * 0.7;
+  const dx = (((room % cols) + 0.5) / cols - 0.5) * p.width,
+    dz = ((Math.floor(room / cols) + 0.5) / rows - 0.5) * p.depth;
   return [
     p.x +
       dx +
@@ -351,6 +351,7 @@ export function assign(w) {
     a.trip = null;
     a.transport = { preference: rand(), penalty: {}, history: [] };
     [a.x, a.z] = roomPoint(p, h.room, a.i);
+    a.trail = [[a.x, a.z]];
     h.members.push(a.i);
     p.residents.push(a.i);
     p.occupancy++;

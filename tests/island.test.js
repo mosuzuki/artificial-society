@@ -239,3 +239,25 @@ test("JSON resumption with passengers, memory, contact windows, learning and for
   assert.equal(t.metrics.population, 120);
   assert.equal(t.settings.island.area, 4);
 });
+test("midnight gap, minimum duration and event start attributed to original day", () => {
+  const { w, step } = fixture({ minimum: 1, gap: 0.5 });
+  w.minute = w.contacts.sampled = 1439.5;
+  step(1);
+  step(4);
+  step(1);
+  assert.equal(w.contacts.daily[0].minutes, 0.5);
+  assert.equal(w.contacts.daily[1].minutes, 0.5);
+  assert.equal(w.contacts.daily[0].count, 1);
+  assert.equal(w.contacts.daily[1].count, 0);
+});
+test("contact definitions are passive and results are detached", () => {
+  const a = new Simulation({ population: 80 }),
+    b = new Simulation({
+      population: 80,
+      config: { measure: { every: 4, radius: 6 } },
+    });
+  a.run(242);
+  b.run(242);
+  assert.deepEqual(a.agents, b.agents);
+  assert.equal(a.random.state(), b.random.state());
+});

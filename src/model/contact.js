@@ -190,6 +190,13 @@ function close(s, k, e) {
   if (e.duration >= s.c.minimum) store(s, e);
   delete s.active[k];
 }
+function addMinutes(record, start, end) {
+  while (start < end) {
+    const boundary = Math.min(end, (Math.floor(start / 1440) + 1) * 1440);
+    record(start).minutes += boundary - start;
+    start = boundary;
+  }
+}
 function sample(s, a, b, loc, type, now, d, dt) {
   const k = (type === "near" ? "n" : "s") + a.i + "-" + b.i;
   let e = s.active[k];
@@ -219,22 +226,57 @@ function sample(s, a, b, loc, type, now, d, dt) {
   if (e.duration >= s.c.minimum) {
     const first = e.duration === dt || e.duration - dt < s.c.minimum;
     if (type === "near") {
-      const day = Math.floor((now - dt) / 1440);
-      const daily = (s.daily[day] ??= {
-        count: 0,
-        minutes: 0,
-        hours: Array(24).fill(0),
-      });
+      const record = (minute) =>
+        (s.daily[Math.floor(minute / 1440)] ??= {
+          count: 0,
+          minutes: 0,
+          hours: Array(24).fill(0),
+        });
       if (first) {
-        daily.count++;
-        daily.hours[Math.floor(e.start / 60) % 24]++;
+        const firstDay = record(e.start);
+        firstDay.count++;
+        firstDay.hours[Math.floor(e.start / 60) % 24]++;
       }
-      daily.minutes += first ? e.duration : dt;
+      let cursor = first ? e.start : start;
+      for (const [gapStart, gapEnd] of first ? (e.gaps ?? []) : []) {
+        addMinutes(record, cursor, gapStart);
+        cursor = gapEnd;
+      }
+      addMinutes(record, cursor, now);
       s.near++;
       s.starts += Number(first);
       s.minutes += first ? e.duration : dt;
     } else s.sharedMinutes += first ? e.duration : dt;
   }
+}
+export function clearSight(p, q, sites) {
+  for (const b of sites) {
+    if (!b.indoor) continue;
+    let lo = 0,
+      hi = 1;
+    for (const [k, r] of [
+      ["x", b.width / 2],
+      ["z", b.depth / 2],
+    ]) {
+      const delta = q[k] - p[k],
+        v = b[k] - p[k];
+      if (delta === 0) {
+        if (Math.abs(v) >= r) {
+          lo = 1;
+          hi = 0;
+          break;
+        }
+        continue;
+      }
+      const a = (v - r) / delta,
+        c = (v + r) / delta;
+      lo = Math.max(lo, Math.min(a, c));
+      hi = Math.min(hi, Math.max(a, c));
+      if (hi <= lo) break;
+    }
+    if (hi > lo) return false;
+  }
+  return true;
 }
 export function sampleContacts(w) {
   const s = w.contacts,
@@ -243,6 +285,7 @@ export function sampleContacts(w) {
     dt = now - s.sampled;
   if (dt <= 0) return;
   s.sampled = now;
+  s.positions ??= [];
   s.near = 0;
   const groups = new Map(),
     grid = new Map(),
@@ -250,10 +293,14 @@ export function sampleContacts(w) {
   function pair(a, b, p, q, shared) {
     const d = Math.hypot(p.x - q.x, p.z - q.z);
     if (shared) sample(s, a, b, p, "shared", now, d, dt);
-    if (d <= size) sample(s, a, b, p, "near", now, d, dt);
+    if (d <= size && (shared || size <= 5 || clearSight(p, q, w.island.places)))
+      sample(s, a, b, p, "near", now, d, dt);
   }
   for (const b of w.agents) {
     const q = position(b, w.island);
+    const pos = (s.positions[b.i] ??= {});
+    pos.x = b.mode === "bus" ? b.x + q.x - 1 : q.x;
+    pos.z = b.mode === "bus" ? b.z + q.z - 2 : q.z;
     if (q.key !== null) {
       if (!groups.has(q.key)) groups.set(q.key, []);
       const group = groups.get(q.key);
@@ -292,8 +339,15 @@ export function recordInteraction(w, a, b, kind) {
   w.contacts.physical += Number(e.physical);
   store(w.contacts, e);
 }
-export function* events(s, from = -Infinity, to = Infinity, filter = null) {
+export function* events(
+  s,
+  from = -Infinity,
+  to = Infinity,
+  filter = null,
+  agent = null,
+) {
   for (const row of s.events) {
+    if (agent !== null && row[4] !== agent && row[5] !== agent) continue;
     if (row[0] <= from || row[1] > to || (filter != null && row[6] !== filter))
       continue;
     const [
@@ -347,7 +401,14 @@ export function* events(s, from = -Infinity, to = Infinity, filter = null) {
   }
   for (const k in s.active) {
     const e = s.active[k];
-    if (e.duration >= s.c.minimum) yield e;
+    if (
+      e.duration >= s.c.minimum &&
+      e.end > from &&
+      e.start < to &&
+      (!filter || filter === e.type) &&
+      (agent === null || agent === e.a || agent === e.b)
+    )
+      yield e;
   }
 }
 export function* windowEvents(s, from, to, type = "near", context = "all") {

@@ -1,3 +1,4 @@
+import { summarize } from "./analysis.js";
 import { Simulation } from "./model/engine.js";
 import { settings } from "./model/island.js";
 import { retime } from "./model/mobility.js";
@@ -23,7 +24,7 @@ const initial = [
   "density",
 ];
 import { restore, version } from "./statistics.js";
-import { groups, places } from "./model/space.js";
+import { places } from "./model/space.js";
 import { randomStream } from "./model/random.js";
 import { metrics } from "./observation.js";
 export function intervene(w, changes) {
@@ -124,7 +125,10 @@ export function result(w) {
       initialPopulation: w.agents.length,
     }),
     ...(w.island
-      ? { od: { ...w.transit.od }, contactDefinition: w.contacts.c }
+      ? {
+          od: { ...w.transit.od },
+          contactDefinition: structuredClone(w.contacts.c),
+        }
       : {}),
     agents: w.agents.map((a) => [
       a.i,
@@ -166,5 +170,22 @@ export function trial(checkpoint, conditions, steps, index = 0, arm = "B") {
       ? undefined
       : (checkpoint.rng + Math.imul(index, 2654435761)) >>> 0;
   const w = fork(checkpoint, arm + (index + 1), conditions, seed);
-  return result(w.run(steps));
+  const from = w.minute;
+  const output = result(w.run(steps));
+  if (w.contacts) {
+    const window = summarize(w, { from });
+    output.window = {
+      from,
+      to: w.minute,
+      partial: window.partial,
+      contexts: window.population.contexts,
+    };
+    const n = w.agents.length;
+    Object.assign(output.metrics, {
+      windowPartners: window.population.meanPartners,
+      windowNearMinutesPerPerson: (window.population.minutes * 2) / n,
+      windowDensity: n > 1 ? (2 * window.edges.length) / (n * (n - 1)) : 0,
+    });
+  }
+  return output;
 }

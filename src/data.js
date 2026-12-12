@@ -30,7 +30,7 @@ export function* records(s) {
     for (const [to, r] of Object.entries(memory.social))
       yield ["tie", s.minute, a.i, { to: +to, ...r }];
   }
-  for (const e of s.interactions) yield ["contact", e.minute, e.from, e];
+  for (const e of s.interactions) yield ["social", e.minute, e.from, e];
   for (const f of s.frames) {
     yield [
       "frame",
@@ -59,11 +59,13 @@ export function* records(s) {
   for (const e of s.ai?.logs ?? []) yield ["ai", e.minute, e.id, e];
 }
 const quote = (x) =>
-  '"' +
-  String(x ?? "")
-    .replace(/^[=+@-]/, "'$&")
-    .replaceAll('"', '""') +
-  '"';
+  typeof x === "number"
+    ? String(x)
+    : '"' +
+      String(x ?? "")
+        .replace(/^[=+@-]/, "'$&")
+        .replaceAll('"', '""') +
+      '"';
 export function csv(w) {
   const s = snapshot(w),
     chunks = ["model,experiment,seed,tick,minute,type,agent,json\r\n"];
@@ -85,7 +87,7 @@ export function csv(w) {
   return chunks.join("");
 }
 
-import { events, windowEvents } from "./model/contact.js";
+import { events } from "./model/contact.js";
 import { summarize, network, matrix, trends } from "./analysis.js";
 import { version } from "./statistics.js";
 export function research(w, table, options = {}) {
@@ -120,7 +122,9 @@ export function research(w, table, options = {}) {
         .filter((e) => context === "all" || e.context === context)
         .map((e) => ({
           ...e,
-          ongoing: e.end === w.contacts.sampled && e.type !== "interaction",
+          ongoing:
+            w.contacts.active[(e.type === "near" ? "n" : "s") + e.a + "-" + e.b]
+              ?.id === e.id,
         }));
       break;
     case "trips":
@@ -164,7 +168,11 @@ export function research(w, table, options = {}) {
       );
       break;
     case "network":
-      rows = summarize(w, options).edges;
+      rows = summarize(w, options).edges.map((e) => ({
+        ...e,
+        trustAB: w.agents[e.a].memory.social[e.b]?.trust ?? null,
+        trustBA: w.agents[e.b].memory.social[e.a]?.trust ?? null,
+      }));
       break;
     case "centrality": {
       const r = summarize(w, options),
