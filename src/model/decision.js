@@ -1,3 +1,4 @@
+import { context } from "./learning.js";
 import { places, route } from "./space.js";
 import { append, retrieve } from "./memory.js";
 import { body } from "./health.js";
@@ -109,7 +110,12 @@ export function decide(a, w, peers) {
     noise: actions.map(() => random.rand() * 6),
   };
   const rows = evaluate(state);
-  const policy = c.policy,
+  const phase = context(minute);
+  for (const row of rows) {
+    row.estimate = a.learning.values[phase + "-" + row.target] ?? 0;
+    row.score = row.utility + 32 * row.estimate;
+  }
+  const policy = a.policy ?? c.policy,
     choice = policies[policy](rows, state);
   const { target, action, minutes } = choice;
   const follow = rows
@@ -131,6 +137,15 @@ export function decide(a, w, peers) {
     { minute, policy, state, rows, selected: target, plan: a.plan },
     c.traces,
   );
+  a.pending = {
+    minute,
+    context: phase,
+    learn: policy === "learning",
+    body: state.body,
+    contacts: a.contacts,
+    needs: a.needs,
+    plan: a.plan,
+  };
   a.act = action;
   if (places[target] !== a.goal) {
     a.route = route(a, places[target]);

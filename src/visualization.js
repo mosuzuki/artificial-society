@@ -102,7 +102,7 @@ export function createView(view, population, onSelect) {
   }
   new ResizeObserver(resize).observe(view);
   resize();
-  return function render({ agents, minute }, selected) {
+  return function render({ agents, minute }, selected, follow) {
     for (const a of agents) {
       dummy.position.set(a.x, a.y + 1, a.z);
       dummy.updateMatrix();
@@ -124,7 +124,10 @@ export function createView(view, population, onSelect) {
       dist * Math.sin(pitch),
       dist * Math.cos(pitch) * Math.cos(angle),
     );
-    camera.lookAt(0, 0, 0);
+    const center = follow ? agents[selected] : { x: 0, z: 0 };
+    camera.position.x += center.x;
+    camera.position.z += center.z;
+    camera.lookAt(center.x, 0, center.z);
     let daylight = Math.max(
       0.22,
       Math.sin((((minute % 1440) / 60 - 6) * Math.PI) / 12),

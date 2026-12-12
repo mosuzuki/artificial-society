@@ -15,10 +15,10 @@ export function snapshot(model) {
     population: model.agents.length,
     activityCounts: activityCounts(model.agents),
     coPresentPairs: model.pairs,
-    places: places.map(place => ({ ...place })),
+    places: places.map((place) => ({ ...place })),
     residents: model.agents.map(({ home, work, goal, ...a }) => ({
       ...a,
-      route: a.route.map(point => [...point]),
+      route: a.route.map((point) => [...point]),
       home: home.id,
       work: work.id,
       goal: goal.id,

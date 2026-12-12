@@ -1,113 +1,100 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Artificial Society Laboratory</title
-  ><style>
-    body {
-      margin: 0;
-      background: #101b24;
-      color: #e3edf3;
-      font: 15px system-ui;
-    }
-    header {
-      padding: 18px 24px;
-      border-bottom: 1px solid #35444e;
-    }
-    h1 {
-      margin: 0;
-      font-size: 24px;
-    }
-    small {
-      color: #a4b7c5;
-    }
-    main {
-      display: flex;
-      height: calc(100dvh - 85px);
-    }
-    #view {
-      flex: 1;
-      min-width: 0;
-      position: relative;
-    }
-    aside {
-      width: 255px;
-      padding: 18px;
-      background: #182733;
-      overflow: auto;
-    }
-    button,
-    select {
-      padding: 9px;
-      background: #273c4b;
-      color: white;
-      border: 1px solid #547084;
-      border-radius: 5px;
-      margin: 4px;
-    }
-    canvas {
-      display: block;
-    }
-    #stats {
-      line-height: 2;
-    }
-    p {
-      line-height: 1.5;
-    }
-    @media (max-width: 650px) {
-      main {
-        flex-direction: column;
-      }
-      aside {
-        width: auto;
-        height: 200px;
-      }
-    }
-  </style>
-  <header>
-    <h1>Artificial Society Laboratory</h1>
-    <small>Model 0.2 · Synthetic town · Autonomous mobility</small>
-  </header>
-  <main>
-    <div id="view"></div>
-    <aside>
-      <h3>World controls</h3>
-      <button id="pause">Pause</button><button id="reset">Reset</button
-      ><select id="speed">
-        <option value="1">1×</option>
-        <option value="5" selected>5×</option>
-        <option value="20">20×</option></select
-      ><label
-        >Seed
-        <input
-          id="seed"
-          type="number"
-          value="42"
-          min="0"
-          max="4294967295"
-          required /></label
-      ><button id="export">Export snapshot (JSON)</button>
-      <h3 id="clock"></h3>
-      <div id="stats"></div>
-      <h3>Selected resident</h3>
-      <div id="person">Click a resident.</div>
-      <p>
-        Drag to orbit, scroll to zoom. Residents choose activities using hunger,
-        fatigue, time and individual preferences.
-      </p>
-      <small
-        >Illustrative behavioral model; not calibrated to real populations. No
-        disease module yet.</small
-      >
-      <div id="error" role="alert"></div>
-    </aside>
-  </main>
-  <script type="module">
-    import("./src/app.js").catch(
-      (e) =>
-        (document.getElementById("error").textContent =
-          "Simulation could not start: " + e.message),
-    );
-  </script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Artificial Society Laboratory</title>
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
+          <path
+            d="M17 2 32 10 17 18 2 10Z M2 17 17 25 32 17 M2 24 17 32 32 24"
+            fill="none"
+            stroke="#6ce3c8"
+            stroke-width="2.6"
+          />
+        </svg>
+        <div>
+          <h1>Artificial Society Laboratory</h1>
+          <small>MODEL 0.3 · SYNTHETIC TOWN</small>
+        </div>
+      </div>
+      <div class="row">
+        <strong id="clock"></strong>
+        <button id="pause" class="primary">Pause</button
+        ><select id="speed" aria-label="Playback speed">
+          <option value="1">1×</option>
+          <option value="5" selected>5×</option>
+          <option value="20">20×</option>
+        </select>
+        <button id="fast">Headless</button>
+      </div>
+    </header>
+    <main>
+      <section class="stage">
+        <div id="view">
+          <div id="mapLabel">
+            <span id="runState"></span><span id="worldName"></span>
+          </div>
+          <div id="tip">Drag to orbit · Scroll to zoom · Select a resident</div>
+        </div>
+        <div id="stats"></div>
+      </section>
+      <aside>
+        <nav>
+          <button data-tab="person" class="on">Agent</button
+          ><button data-tab="monitor">Cognition</button
+          ><button data-tab="social">Network</button>
+        </nav>
+        <div class="scroll">
+          <div id="agentBar" class="row">
+            <label
+              >Resident
+              <input
+                id="resident"
+                value="1"
+                type="number"
+                required
+                min="1"
+                max="1000" /></label
+            ><button id="prev" aria-label="Previous resident">‹</button
+            ><button id="next" aria-label="Next resident">›</button
+            ><button id="follow">Follow</button>
+          </div>
+          <section id="person"></section>
+          <section id="monitor" hidden></section>
+          <section id="social" hidden></section>
+          <section id="lab">
+            <h2>World controls</h2>
+            <div class="row">
+              <label
+                >Seed
+                <input
+                  id="seed"
+                  type="number"
+                  value="42"
+                  min="0"
+                  max="4294967295"
+                  required /></label
+              ><button id="reset">Reset</button
+              ><button id="export">Snapshot JSON</button>
+            </div>
+          </section>
+          <p class="note">
+            Synthetic agents · Behavioral assumptions have not been calibrated
+            to real populations.
+          </p>
+        </div>
+        <div id="error" role="alert"></div>
+      </aside>
+    </main>
+    <script type="module">
+      import("./src/app.js").catch(
+        (e) => (document.getElementById("error").textContent = e.message),
+      );
+    </script>
+  </body>
 </html>

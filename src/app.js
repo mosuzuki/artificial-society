@@ -1,83 +1,145 @@
-import {inspect} from "./inspect.js";
 import { Simulation, stepMinutes } from "./model/engine.js";
-import { activityCounts, snapshot } from "./statistics.js";
-import { createView } from "./visualization.js";
-const $ = (id) => document.getElementById(id);
+import { snapshot, activityCounts } from "./statistics.js";
+import { $, esc, panel } from "./panels.js";
 let model = new Simulation(),
-  selected = -1,
-  paused = false;
-const render = createView($("view"), model.agents.length, (id) => {
-  selected = id;
-});
-$("pause").onclick = () => {
-  paused = !paused;
-  $("pause").textContent = paused ? "Resume" : "Pause";
-};
-$("reset").onclick = () => {
-  if (!$("seed").reportValidity()) return;
-  model = new Simulation({ seed: Number($("seed").value) });
-  selected = -1;
-  acc = 0;
-  prev = performance.now();
-};
-$("export").onclick = () => {
+  selected = 0,
+  tab = "person",
+  paused = false,
+  fast = false,
+  follow = false,
+  render,
+  prev = performance.now(),
+  acc = 0,
+  updated = -Infinity;
+function notify(e) {
+  $("error").textContent = e.message ?? e;
+}
+function download(data, name) {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify(snapshot(model))], { type: "application/json" }),
+    data instanceof Blob
+      ? data
+      : new Blob([JSON.stringify(data)], { type: "application/json" }),
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "society-" + model.seed + "-" + model.tick + ".json";
+  link.download = name;
   link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
-let prev = performance.now(),
-  acc = 0;
-function frame(now) {
-  let dt = Math.min(0.1, (now - prev) / 1000);
-  prev = now;
-  if (!paused) {
-    acc += dt * Number($("speed").value) * 3;
-    while (acc >= stepMinutes) {
-      model.step();
-      acc -= stepMinutes;
-    }
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function activate(name) {
+  tab = name;
+  for (const b of document.querySelectorAll("[data-tab]")) {
+    const active = b.dataset.tab === name;
+    b.classList.toggle("on", active);
+    $(b.dataset.tab).hidden = !active;
   }
-  render(model, selected);
-  const { minute, agents } = model,
-    counts = activityCounts(agents);
-  let m = Math.floor(minute) % 1440;
+  $("agentBar").hidden = !["person", "monitor", "social"].includes(name);
+  document.querySelector(".scroll").scrollTop = 0;
+  updated = -Infinity;
+}
+for (const b of document.querySelectorAll("[data-tab]"))
+  b.onclick = () => activate(b.dataset.tab);
+function select(i) {
+  selected = (i + model.agents.length) % model.agents.length;
+  $("resident").value = selected + 1;
+  updated = -Infinity;
+}
+$("resident").onchange = () => {
+  if ($("resident").reportValidity()) select(+$("resident").value - 1);
+};
+$("prev").onclick = () => select(selected - 1);
+$("next").onclick = () => select(selected + 1);
+$("follow").onclick = () => {
+  $("follow").classList.toggle("on", (follow = !follow));
+};
+$("pause").onclick = () => {
+  $("pause").textContent = (paused = !paused) ? "Resume" : "Pause";
+  updated = -Infinity;
+};
+$("fast").onclick = () => {
+  $("fast").classList.toggle("on", (fast = !fast));
+  $("fast").textContent = fast ? "Show 3D" : "Headless";
+  if (render) $("view").querySelector("canvas").hidden = fast;
+  updated = -Infinity;
+};
+function replace(world) {
+  model = world;
+  select(selected);
+  $("seed").value = model.seed;
+  acc = 0;
+  prev = performance.now();
+}
+$("reset").onclick = () => {
+  if ($("seed").reportValidity())
+    replace(new Simulation({ seed: +$("seed").value }));
+};
+$("export").onclick = () =>
+  download(
+    snapshot(model),
+    "society-" + model.seed + "-" + model.tick + ".json",
+  );
+function update() {
+  const m = Math.floor(model.minute) % 1440;
   $("clock").textContent =
     "Day " +
-    (1 + Math.floor(minute / 1440)) +
+    (1 + Math.floor(model.minute / 1440)) +
     " · " +
-    String(Math.floor(m / 60)).padStart(2, "0") +
-    ":" +
-    String(m % 60).padStart(2, "0");
-  $("stats").innerHTML =
-    "Population: " +
-    agents.length.toLocaleString("en-US") +
-    "<br>" +
-    Object.entries(counts)
-      .map(([k, v]) => k + ": " + v)
-      .join("<br>") +
-    "<br>Co-present pairs: " +
-    model.pairs;
-  if (selected >= 0) {
-    let a = agents[selected];
-    $("person").innerHTML =
-      "ID " +
-      (a.i + 1) +
-      "<br>Activity: " +
-      (a.route.length ? "Moving to " : "") +
-      a.act +
-      "<br>Hunger: " +
-      a.hunger.toFixed(0) +
-      "<br>Fatigue: " +
-      a.fatigue.toFixed(0) +
-      "<br>Social preference: " +
-      a.social.toFixed(2);
-    $("person").append(document.createTextNode(JSON.stringify(inspect(a),null,2)));
-  } else $("person").textContent = "Click a resident.";
+    [Math.floor(m / 60), m % 60]
+      .map((n) => String(n).padStart(2, "0"))
+      .join(":");
+  $("runState").textContent = paused
+    ? "Ⅱ PAUSED"
+    : fast
+      ? "▶ HEADLESS"
+      : "● LIVE";
+  $("worldName").textContent =
+    (model.meta?.id ?? "Original") + " · Tick " + model.tick;
+  $("stats").innerHTML = Object.entries({
+    population: model.agents.length,
+    ...activityCounts(model.agents),
+    pairs: model.pairs,
+  })
+    .map(
+      ([k, v]) =>
+        "<div><small>" +
+        esc(k) +
+        "</small><b>" +
+        v.toLocaleString("en-US") +
+        "</b></div>",
+    )
+    .join("");
+  panel(tab, model.agents[selected], model);
+}
+function frame(now) {
+  const dt = Math.min(0.1, (now - prev) / 1000);
+  prev = now;
+  if (!paused) {
+    if (fast) {
+      const end = performance.now() + 10;
+      do {
+        model.step();
+      } while (performance.now() < end);
+    } else {
+      acc += dt * Number($("speed").value) * 3;
+      while (acc >= stepMinutes) {
+        model.step();
+        acc -= stepMinutes;
+      }
+    }
+  }
+  if (!fast && render) render(model, selected, follow);
+  if (now - updated > 500) {
+    update();
+    updated = now;
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+import("./visualization.js")
+  .then(({ createView }) => {
+    render = createView($("view"), model.agents.length, (i) => {
+      select(i);
+      activate("person");
+    });
+  })
+  .catch((e) => notify("3D unavailable · " + e.message));

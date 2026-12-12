@@ -46,6 +46,13 @@ export function initialize(a, rand) {
     pending: null,
     lastReward: 0,
     contacts: 0,
+    learning: {
+      values: {},
+      rate: 0.12 + 0.48 * personality.adaptability,
+      total: 0,
+      attempts: 0,
+      successes: 0,
+    },
   });
   motivate(a, 360);
 }

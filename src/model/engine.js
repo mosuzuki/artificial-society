@@ -2,11 +2,12 @@ import { randomStream } from "./random.js";
 import { residents } from "./agents.js";
 import { updateNeeds, metabolism } from "./health.js";
 import { initialize } from "./cognition.js";
-import { memoryDefaults, remember } from "./memory.js";
+import { memoryDefaults } from "./memory.js";
 import { decide } from "./decision.js";
 import { decide as legacyDecision } from "./legacy.js";
 import { places, move } from "./space.js";
-import { coPresence } from "./social.js";
+import { weights, settle } from "./learning.js";
+import { coPresence, seedTies, socialize, events } from "./social.js";
 export const stepMinutes = 0.5;
 export class Simulation {
   constructor({
@@ -25,14 +26,23 @@ export class Simulation {
     this.tick = 0;
     this.legacy = legacy;
     this.config = {
-      policy: "utility",
+      policy: "learning",
+      contact: 0.5,
+      events: 1500,
+      history: 24,
+      tieLifetime: 1440,
       traces: 3,
       ...config,
+      reward: { ...weights, ...config.reward },
       memory: { ...memoryDefaults, ...config.memory },
     };
     this.environment = places.map(() => 1);
     this.agents = residents(population, this.minute, this.random);
     if (!legacy) for (const a of this.agents) initialize(a, this.random.rand);
+    this.interactions = [];
+    this.socialCounts = Object.fromEntries(events.map((e) => [e, 0]));
+    this.lost = 0;
+    if (!legacy) seedTies(this);
     this.pairs = coPresence(this.agents);
   }
   step() {
@@ -52,16 +62,11 @@ export class Simulation {
       if (!a.route.length) (occupied[a.goal.id] ??= []).push(a.i);
       metabolism(a, stepMinutes, this.minute, this.environment[a.goal.id]);
     }
+    if (this.tick % 30 === 0) socialize(this, occupied);
     for (const a of this.agents) {
       if (!a.route.length && a.next <= this.minute) {
         const peers = occupied[a.goal.id];
-        if (a.traces.length)
-          remember(a, this.minute, this.config.memory, {
-            event: "experience",
-            outcome: this.environment[a.goal.id] * 2 - 1,
-            crowd: peers.length,
-            emotionalSignificance: this.environment[a.goal.id] * 2 - 1,
-          });
+        settle(a, this, peers.length);
         decide(a, this, peers);
       }
       move(a, stepMinutes);
