@@ -4,6 +4,7 @@ import { Simulation } from "../src/model/engine.js";
 import { remember, retrieve } from "../src/model/memory.js";
 function choose(change) {
   const w = new Simulation({
+    island: false,
     population: 1,
     seed: 17,
     config: { policy: "utility" },
@@ -58,7 +59,7 @@ test("2 recall changes a decision at identical perception", () => {
   assert.equal(other.state.recalled[0].id, 1);
 });
 test("memory bounded, consolidated and forgotten", () => {
-  const w = new Simulation({ population: 1 }),
+  const w = new Simulation({ island: false, population: 1 }),
     a = w.agents[0],
     c = w.config.memory;
   for (let t = 0; t < 60; t++)

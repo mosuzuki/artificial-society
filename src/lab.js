@@ -41,8 +41,8 @@ async function unpack(file) {
       ? new Response(file.stream().pipeThrough(new DecompressionStream("gzip")))
       : file;
   const s = JSON.parse(await raw.text());
-  if (s.population !== 1000 || s.legacy)
-    throw Error("Viewer requires a 1,000-resident cognitive model");
+  if (s.population > 3000 || s.legacy || !s.island)
+    throw Error("Viewer requires a v0.4 island with up to 3,000 residents");
   return s;
 }
 function worker(payload) {
@@ -121,12 +121,30 @@ export function laboratory(current, load, download) {
       "world.json" + (gzip() ? ".gz" : ""),
     ),
   );
-  for (const p of groups[2])
+  for (const p of current().island.places.filter((p) => p.type === 2))
     $("facility").add(new Option("Shop " + p.id, p.id));
   function conditions() {
     if (!$("design").reportValidity()) throw Error("Check trial settings");
     const changes = {};
-    for (const id of ["supply", "contact", "facility"])
+    for (const id of [
+      "supply",
+      "contact",
+      "facility",
+      "headway",
+      "vehicles",
+      "capacity",
+      "lines",
+      "workStart",
+      "schoolStart",
+      "close",
+      "rain",
+      "fare",
+      "area",
+      "population",
+      "districts",
+      "facilities",
+      "spacing",
+    ])
       if ($(id).value !== "") changes[id] = +$(id).value;
     if ($("trialPolicy").value) changes.policy = $("trialPolicy").value;
     return changes;

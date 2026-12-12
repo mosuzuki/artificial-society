@@ -6,6 +6,7 @@ import { groups } from "../src/model/space.js";
 test("3 shop supply shock compared to no bandit and unchanged world", () => {
   const run = (policy, shock) => {
     const w = new Simulation({
+      island: false,
       population: 120,
       seed: 42,
       config: { policy, contact: 0, history: 96 },
@@ -40,7 +41,7 @@ test("3 shop supply shock compared to no bandit and unchanged world", () => {
   assert.notDeepEqual(learn.choices, utility.choices);
 });
 test("4 repeated contacts form ties and information is relayed", () => {
-  const w = new Simulation({ population: 3 }),
+  const w = new Simulation({ island: false, population: 3 }),
     [a, b, c] = w.agents;
   for (const x of w.agents) {
     x.goal = a.home;
