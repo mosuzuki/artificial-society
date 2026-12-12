@@ -3,7 +3,7 @@ import { randomStream } from "./model/random.js";
 import { Simulation, stepMinutes } from "./model/engine.js";
 import { activityCounts } from "./observation.js";
 export { activityCounts };
-export const version = "0.3.0";
+export const version = "0.4.0";
 export function snapshot(w, id = w.meta.id + "-" + w.seed + "-" + w.tick) {
   const { agents, random, pairs, ...world } = w;
   return structuredClone({
@@ -15,7 +15,7 @@ export function snapshot(w, id = w.meta.id + "-" + w.seed + "-" + w.tick) {
     rng: random.state(),
     activityCounts: activityCounts(agents),
     coPresentPairs: pairs,
-    places,
+    places: w.island?.places ?? places,
     residents: agents.map(({ home, work, goal, ...a }) => ({
       ...a,
       home: home.id,
@@ -32,7 +32,8 @@ export function restore(input) {
   const s =
     typeof input === "string" ? JSON.parse(input) : structuredClone(input);
   check(
-    s?.modelVersion === version &&
+    (s?.modelVersion === version ||
+      (s?.modelVersion === "0.3.0" && !s.island)) &&
       s.stepMinutes === stepMinutes &&
       uint(s.seed) &&
       uint(s.rng) &&
@@ -40,8 +41,8 @@ export function restore(input) {
       s.minute === 360 + s.tick * stepMinutes,
   );
   check(
-    JSON.stringify(s.places) === JSON.stringify(places) &&
-      s.environment.length === places.length &&
+    JSON.stringify(s.places) === JSON.stringify(s.island?.places ?? places) &&
+      s.environment.length === s.places.length &&
       s.environment.every((x) => Number.isFinite(x) && x >= 0 && x <= 1),
   );
   check(
@@ -64,6 +65,9 @@ export function restore(input) {
     "meta",
     "frames",
     "ai",
+    "island",
+    "transit",
+    "contacts",
   ])
     if (Object.hasOwn(s, k)) w[k] = s[k];
   w.random = randomStream(s.rng);
@@ -71,33 +75,37 @@ export function restore(input) {
   const policy = (x) =>
     ["utility", "learning", "rule", "llm", "hybrid"].includes(x);
   check(policy(w.config.policy));
+  const map = w.island?.places ?? places,
+    limit = w.island ? w.island.radius * 1.25 : 120;
   w.agents = s.residents.map((a, i) => {
     check(
       a.i === i &&
         Number.isFinite(a.x) &&
         Number.isFinite(a.z) &&
-        Math.abs(a.x) <= 120 &&
-        Math.abs(a.z) <= 120 &&
+        Math.abs(a.x) <= limit &&
+        Math.abs(a.z) <= limit &&
         a.y === 0 &&
         Number.isFinite(a.next) &&
         a.speed > 0 &&
-        a.speed <= 1.4,
+        a.speed <= (w.island ? 65 : 1.4),
     );
     check(
-      places[a.home]?.type === 0 &&
-        places[a.work]?.type === 1 &&
-        types[places[a.goal]?.type] === a.act &&
-        a.route.length <= 5 &&
+      map[a.home]?.type === 0 &&
+        map[a.work]?.type === 1 &&
+        types[map[a.goal]?.type] === a.act &&
+        a.route.length <= (w.island ? 256 : 5) &&
         a.route.every(
           (p) =>
-            p.length === 2 &&
-            p.every((x) => Number.isFinite(x) && Math.abs(x) <= 120),
+            p.length === (w.island ? 3 : 2) &&
+            p
+              .slice(0, 2)
+              .every((x) => Number.isFinite(x) && Math.abs(x) <= limit),
         ),
     );
     if (!s.legacy)
       check(
         (!a.policy || policy(a.policy)) &&
-          a.known.every((id) => Number.isInteger(id) && places[id]) &&
+          a.known.every((id) => Number.isInteger(id) && map[id]) &&
           a.memory.episodic.every((e) => Number.isFinite(e.timestamp)) &&
           Object.keys(a.memory.social).every(
             (k) => uint(+k) && +k < s.population,
@@ -107,9 +115,9 @@ export function restore(input) {
       );
     return {
       ...a,
-      home: places[a.home],
-      work: places[a.work],
-      goal: places[a.goal],
+      home: map[a.home],
+      work: map[a.work],
+      goal: map[a.goal],
     };
   });
   return w;

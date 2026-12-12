@@ -1,0 +1,223 @@
+{
+  "version": "0.4.0",
+  "seed": 42,
+  "population": 1000,
+  "node": "v24.24.0",
+  "results": [
+    {
+      "every": 1,
+      "ms": 9401.944645,
+      "ticks": 720,
+      "starts": 26421,
+      "minutes": 623142.5,
+      "boardings": 855,
+      "heap": 230505616,
+      "rng": 2143162485
+    },
+    {
+      "every": 2,
+      "ms": 5384.669309000001,
+      "ticks": 720,
+      "starts": 18901,
+      "minutes": 623578,
+      "boardings": 855,
+      "heap": 192156736,
+      "rng": 2143162485,
+      "reproduced": true,
+      "day": {
+        "ticks": 2880,
+        "dropped": 0,
+        "starts": 35086,
+        "nearMinutes": 1394236,
+        "sharedMinutes": 5855051,
+        "boardings": 2074,
+        "denied": 291,
+        "alightings": 2074,
+        "meanPartners": 49.688,
+        "contexts": {
+          "household": 704,
+          "residential neighborhood": 5837,
+          "public space": 2410,
+          "bus stop": 3049,
+          "public transport": 8454,
+          "walking": 7116,
+          "restaurant": 1634,
+          "retail": 1420,
+          "workplace": 2370,
+          "school": 2086,
+          "healthcare facility": 6
+        },
+        "edges": 24844,
+        "density": 0.049737737737737736,
+        "components": 1,
+        "clustering": 0.2062237401590216,
+        "assortativity": 0.22286935069128858,
+        "reciprocal": true,
+        "age": {
+          "40–64": {
+            "65+": {
+              "count": 4640,
+              "minutes": 183926,
+              "countPerPerson": 13.727810650887575,
+              "minutesPerPerson": 544.1597633136095,
+              "dailyRate": 13.727810650887575,
+              "dailyMinutes": 544.1597633136095,
+              "standardized": 0.07003985025963048
+            },
+            "18–39": {
+              "count": 6916,
+              "minutes": 253373,
+              "countPerPerson": 20.46153846153846,
+              "minutesPerPerson": 749.6242603550296,
+              "dailyRate": 20.46153846153846,
+              "dailyMinutes": 749.6242603550296,
+              "standardized": 0.06843323900180087
+            },
+            "0–17": {
+              "count": 3271,
+              "minutes": 46600,
+              "countPerPerson": 9.677514792899409,
+              "minutesPerPerson": 137.8698224852071,
+              "dailyRate": 9.677514792899409,
+              "dailyMinutes": 137.8698224852071,
+              "standardized": 0.057949190376643166
+            },
+            "40–64": {
+              "count": 7900,
+              "minutes": 300894,
+              "countPerPerson": 23.37278106508876,
+              "minutesPerPerson": 890.2189349112426,
+              "dailyRate": 23.37278106508876,
+              "dailyMinutes": 890.2189349112426,
+              "standardized": 0.06935543342756309
+            }
+          },
+          "65+": {
+            "40–64": {
+              "count": 4640,
+              "minutes": 183926,
+              "countPerPerson": 23.6734693877551,
+              "minutesPerPerson": 938.3979591836735,
+              "dailyRate": 23.6734693877551,
+              "dailyMinutes": 938.3979591836735,
+              "standardized": 0.07003985025963048
+            },
+            "65+": {
+              "count": 2770,
+              "minutes": 107292,
+              "countPerPerson": 14.13265306122449,
+              "minutesPerPerson": 547.4081632653061,
+              "dailyRate": 14.13265306122449,
+              "dailyMinutes": 547.4081632653061,
+              "standardized": 0.07247514390371533
+            },
+            "18–39": {
+              "count": 3942,
+              "minutes": 139761,
+              "countPerPerson": 20.112244897959183,
+              "minutesPerPerson": 713.0663265306123,
+              "dailyRate": 20.112244897959183,
+              "dailyMinutes": 713.0663265306123,
+              "standardized": 0.06726503310354241
+            },
+            "0–17": {
+              "count": 1760,
+              "minutes": 19907,
+              "countPerPerson": 8.979591836734693,
+              "minutesPerPerson": 101.56632653061224,
+              "dailyRate": 8.979591836734693,
+              "dailyMinutes": 101.56632653061224,
+              "standardized": 0.05377001099841134
+            }
+          },
+          "18–39": {
+            "40–64": {
+              "count": 6916,
+              "minutes": 253373,
+              "countPerPerson": 23.130434782608695,
+              "minutesPerPerson": 847.4013377926422,
+              "dailyRate": 23.130434782608695,
+              "dailyMinutes": 847.4013377926422,
+              "standardized": 0.06843323900180087
+            },
+            "0–17": {
+              "count": 2644,
+              "minutes": 31341,
+              "countPerPerson": 8.842809364548495,
+              "minutesPerPerson": 104.81939799331104,
+              "dailyRate": 8.842809364548495,
+              "dailyMinutes": 104.81939799331104,
+              "standardized": 0.0529509542787335
+            },
+            "65+": {
+              "count": 3942,
+              "minutes": 139761,
+              "countPerPerson": 13.183946488294314,
+              "minutesPerPerson": 467.428093645485,
+              "dailyRate": 13.183946488294314,
+              "dailyMinutes": 467.428093645485,
+              "standardized": 0.06726503310354241
+            },
+            "18–39": {
+              "count": 6014,
+              "minutes": 220744,
+              "countPerPerson": 20.11371237458194,
+              "minutesPerPerson": 738.2742474916388,
+              "dailyRate": 20.11371237458194,
+              "dailyMinutes": 738.2742474916388,
+              "standardized": 0.06749567910933536
+            }
+          },
+          "0–17": {
+            "40–64": {
+              "count": 3271,
+              "minutes": 46600,
+              "countPerPerson": 19.58682634730539,
+              "minutesPerPerson": 279.0419161676647,
+              "dailyRate": 19.58682634730539,
+              "dailyMinutes": 279.0419161676647,
+              "standardized": 0.057949190376643166
+            },
+            "18–39": {
+              "count": 2644,
+              "minutes": 31341,
+              "countPerPerson": 15.832335329341317,
+              "minutesPerPerson": 187.67065868263472,
+              "dailyRate": 15.832335329341317,
+              "dailyMinutes": 187.67065868263472,
+              "standardized": 0.0529509542787335
+            },
+            "65+": {
+              "count": 1760,
+              "minutes": 19907,
+              "countPerPerson": 10.538922155688622,
+              "minutesPerPerson": 119.20359281437126,
+              "dailyRate": 10.538922155688622,
+              "dailyMinutes": 119.20359281437126,
+              "standardized": 0.05377001099841134
+            },
+            "0–17": {
+              "count": 7142,
+              "minutes": 809726,
+              "countPerPerson": 42.76646706586826,
+              "minutesPerPerson": 4848.65868263473,
+              "dailyRate": 42.76646706586826,
+              "dailyMinutes": 4848.65868263473,
+              "standardized": 0.2576293196739052
+            }
+          }
+        }
+      }
+    },
+    {
+      "every": 4,
+      "ms": 2987.6841859999986,
+      "ticks": 720,
+      "starts": 16373,
+      "minutes": 626288,
+      "boardings": 855,
+      "heap": 234328544,
+      "rng": 2143162485
+    }
+  ]
+}

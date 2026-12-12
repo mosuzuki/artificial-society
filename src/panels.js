@@ -39,7 +39,7 @@ function details(key, v) {
     "</pre></details>"
   );
 }
-function person(a) {
+function person(a, w, resident) {
   const t = a.traces.at(-1);
   return (
     "<h2>Agent inspector</h2>" +
@@ -47,6 +47,7 @@ function person(a) {
     pair(a.route.length ? "Travelling to" : "At", a.act + " · " + a.goal.id) +
     pair("Home / work", a.home.id + " / " + a.work.id) +
     pair("Position", [a.x, a.y, a.z].map(num).join(", ")) +
+    resident(w, a) +
     "<h3>Physical state</h3>" +
     bars(
       {
@@ -199,7 +200,7 @@ function network(a, w) {
     details("All ties", a.memory.social)
   );
 }
-export function panel(tab, a, w) {
+export function panel(tab, a, w, resident) {
   const fn = { person, monitor, social: network }[tab];
   if (!fn) return;
   const el = $(tab);
@@ -208,7 +209,7 @@ export function panel(tab, a, w) {
     d.querySelector("pre").scrollTop,
   ]);
 
-  el.innerHTML = fn(a, w);
+  el.innerHTML = fn(a, w, resident);
   el.querySelectorAll("details").forEach((d, i) => {
     if (opened[i]?.[0]) {
       d.open = true;

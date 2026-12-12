@@ -1,30 +1,89 @@
+import { summarize } from "./analysis.js";
+import { Simulation } from "./model/engine.js";
+import { settings } from "./model/island.js";
+import { retime } from "./model/mobility.js";
+const controls = [
+  "headway",
+  "vehicles",
+  "lines",
+  "capacity",
+  "rain",
+  "fare",
+  "workStart",
+  "schoolStart",
+  "close",
+  "first",
+  "last",
+];
+const initial = [
+  "population",
+  "area",
+  "districts",
+  "spacing",
+  "facilities",
+  "density",
+];
 import { restore, version } from "./statistics.js";
-import { groups, places } from "./model/space.js";
+import { places } from "./model/space.js";
 import { randomStream } from "./model/random.js";
 import { metrics } from "./observation.js";
 export function intervene(w, changes) {
   const entries = Object.entries(changes);
+  const extra = Object.fromEntries(
+    entries.filter(([k]) => controls.includes(k)),
+  );
+  const list = w.island?.places ?? places;
+  if (w.island) settings(w.agents.length, { ...w.island.c, ...extra });
   for (const [key, value] of entries) {
-    let ok = false;
+    let ok = !!w.island && controls.includes(key);
     if (key === "policy") ok = ["learning", "utility", "rule"].includes(value);
     if (["contact", "supply"].includes(key))
       ok = Number.isFinite(value) && value >= 0 && value <= 1;
     if (key === "facility")
-      ok = Number.isInteger(value) && places[value]?.type === 2;
+      ok = Number.isInteger(value) && list[value]?.type === 2;
     if (!ok) throw RangeError("Invalid intervention: " + key);
   }
   if ("facility" in changes && !("supply" in changes))
     throw RangeError("Supply required");
   if ("supply" in changes)
-    for (const p of groups[2])
+    for (const p of list.filter((p) => p.type === 2))
       if (changes.facility == null || changes.facility === p.id)
         w.environment[p.id] = changes.supply;
   for (const key of ["policy", "contact"])
     if (key in changes) w.config[key] = changes[key];
+  if (w.island && Object.keys(extra).length) retime(w, extra);
   w.meta.changes.push({ tick: w.tick, conditions: structuredClone(changes) });
 }
 export function fork(checkpoint, id, changes = {}, seed) {
-  const w = restore(checkpoint);
+  const cp =
+    typeof checkpoint === "string" ? JSON.parse(checkpoint) : checkpoint;
+  const setup = Object.fromEntries(
+    Object.entries(changes).filter(([k]) => initial.includes(k)),
+  );
+  const restart = Object.keys(setup).length > 0;
+  if (restart && (!cp.island || cp.tick !== 0))
+    throw Error(
+      "Geometry and population require a tick-zero island checkpoint",
+    );
+  const { population = cp.population, ...geography } = setup;
+  if (
+    restart &&
+    (!Number.isInteger(population) || population < 1 || population > 3000)
+  )
+    throw RangeError("Invalid population");
+  const w = restart
+    ? new Simulation({
+        seed: cp.seed,
+        population,
+        config: cp.config,
+        island: { ...cp.island.c, ...geography },
+      })
+    : restore(cp);
+  if (restart) {
+    if (cp.environment.some((x) => x !== 1) || cp.ai || cp.meta.changes.length)
+      throw Error("Use a fresh reset for structural comparisons");
+    w.meta.changes.push({ tick: 0, regenerated: true, conditions: setup });
+  }
   if (typeof id !== "string" || !id.length || id.length > 96)
     throw Error("World name required");
   w.meta = {
@@ -44,7 +103,12 @@ export function fork(checkpoint, id, changes = {}, seed) {
     w.random = randomStream(seed);
   }
   w.meta.startRng = w.random.state();
-  intervene(w, changes);
+  intervene(
+    w,
+    Object.fromEntries(
+      Object.entries(changes).filter(([k]) => !initial.includes(k)),
+    ),
+  );
   return w;
 }
 export function result(w) {
@@ -55,6 +119,17 @@ export function result(w) {
     minute: w.minute,
     meta: structuredClone(w.meta),
     metrics: metrics(w),
+    settings: structuredClone({
+      config: w.config,
+      island: w.island?.c,
+      initialPopulation: w.agents.length,
+    }),
+    ...(w.island
+      ? {
+          od: { ...w.transit.od },
+          contactDefinition: structuredClone(w.contacts.c),
+        }
+      : {}),
     agents: w.agents.map((a) => [
       a.i,
       a.act,
@@ -73,9 +148,11 @@ export function difference(a, b) {
       a.metrics[k] == null || b.metrics[k] == null
         ? null
         : b.metrics[k] - a.metrics[k];
-  delta.changedGoals = a.agents.filter(
-    ([i, , target]) => b.agents[i]?.[2] !== target,
-  ).length;
+  delta.changedGoals =
+    b.meta.changes.some((c) => c.regenerated) ||
+    a.agents.length !== b.agents.length
+      ? null
+      : a.agents.filter(([i, , target]) => b.agents[i]?.[2] !== target).length;
   return delta;
 }
 export function trial(checkpoint, conditions, steps, index = 0, arm = "B") {
@@ -93,5 +170,22 @@ export function trial(checkpoint, conditions, steps, index = 0, arm = "B") {
       ? undefined
       : (checkpoint.rng + Math.imul(index, 2654435761)) >>> 0;
   const w = fork(checkpoint, arm + (index + 1), conditions, seed);
-  return result(w.run(steps));
+  const from = w.minute;
+  const output = result(w.run(steps));
+  if (w.contacts) {
+    const window = summarize(w, { from });
+    output.window = {
+      from,
+      to: w.minute,
+      partial: window.partial,
+      contexts: window.population.contexts,
+    };
+    const n = w.agents.length;
+    Object.assign(output.metrics, {
+      windowPartners: window.population.meanPartners,
+      windowNearMinutesPerPerson: (window.population.minutes * 2) / n,
+      windowDensity: n > 1 ? (2 * window.edges.length) / (n * (n - 1)) : 0,
+    });
+  }
+  return output;
 }

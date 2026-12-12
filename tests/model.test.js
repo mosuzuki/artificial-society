@@ -6,7 +6,7 @@ import { snapshot, activityCounts } from "../src/statistics.js";
 import { coPresence } from "../src/model/social.js";
 
 test("default population reproduces the pre-refactor trajectory at noon", () => {
-  const model = new Simulation({ legacy: true });
+  const model = new Simulation({ island: false, legacy: true });
   for (let tick = 0; tick < 720; tick++) model.step();
   assert.equal(model.minute, 720);
   const states = model.agents.map((a) => [
@@ -24,11 +24,11 @@ test("default population reproduces the pre-refactor trajectory at noon", () => 
   );
 });
 test("replay, bounds and conservation across a day boundary", () => {
-  const first = new Simulation({ population: 30, seed: 7 }),
-    second = new Simulation({ population: 30, seed: 7 });
+  const first = new Simulation({ island: false, population: 30, seed: 7 }),
+    second = new Simulation({ island: false, population: 30, seed: 7 });
   assert.notDeepEqual(
     first.agents,
-    new Simulation({ population: 30, seed: 8 }).agents,
+    new Simulation({ island: false, population: 30, seed: 8 }).agents,
   );
   for (let t = 0; t < 2880; t++) {
     first.step();

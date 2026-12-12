@@ -4,7 +4,8 @@ import { Simulation } from "../src/model/engine.js";
 import { configure, validate, replay } from "../src/ai.js";
 import { scientist } from "../src/scientist.js";
 import { snapshot } from "../src/statistics.js";
-const make = () => new Simulation({ population: 1, config: { policy: "llm" } });
+const make = () =>
+  new Simulation({ island: false, population: 1, config: { policy: "llm" } });
 const wait = () => new Promise((resolve) => setTimeout(resolve, 15));
 test("7 bounded provider, revalidation, fallback, deterministic applied-action replay", async () => {
   const w = make();
@@ -54,7 +55,7 @@ test("7 bounded provider, revalidation, fallback, deterministic applied-action r
   }
 });
 test("bounded scientist commands, detached data, root is protected", () => {
-  const w = new Simulation({ population: 10 }),
+  const w = new Simulation({ island: false, population: 10 }),
     s = scientist(w),
     cp = snapshot(w);
   s({ op: "checkpoint", key: "start" });

@@ -1,3 +1,6 @@
+import { contactState, sampleContacts } from "./contact.js";
+import { geography, assign } from "./island.js";
+import { fleet, moveIsland } from "./mobility.js";
 import { record } from "../observation.js";
 import { randomStream } from "./random.js";
 import { residents } from "./agents.js";
@@ -15,6 +18,7 @@ export class Simulation {
     seed = 42,
     population = 1000,
     legacy = false,
+    island = {},
     config = {},
   } = {}) {
     if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
@@ -28,6 +32,7 @@ export class Simulation {
     this.legacy = legacy;
     this.config = {
       interval: 120,
+      tripLimit: 16000,
       frames: 24,
       aggregate: false,
       policy: "learning",
@@ -43,6 +48,13 @@ export class Simulation {
     this.environment = places.map(() => 1);
     this.agents = residents(population, this.minute, this.random);
     if (!legacy) for (const a of this.agents) initialize(a, this.random.rand);
+    if (!legacy && island !== false) {
+      this.island = geography(population, island);
+      assign(this);
+      this.transit = fleet(this.island);
+      this.contacts = contactState(config.measure);
+      this.environment = this.island.places.map(() => 1);
+    }
     this.frames = [];
     this.meta = { id: "Original", parent: null, changes: [] };
     this.interactions = [];
@@ -63,19 +75,36 @@ export class Simulation {
       this.pairs = coPresence(this.agents);
       return;
     }
-    const occupied = [];
+
+    const space = (a) =>
+      this.island ? a.goal.id * 100000 + a.room : a.goal.id;
+    const rooms = new Map();
     for (const a of this.agents) {
-      if (!a.route.length) (occupied[a.goal.id] ??= []).push(a.i);
+      if (!a.route.length) {
+        const key = space(a);
+        if (!rooms.has(key)) rooms.set(key, []);
+        rooms.get(key).push(a.i);
+      }
       metabolism(a, stepMinutes, this.minute, this.environment[a.goal.id]);
     }
-    if (this.tick % 30 === 0) socialize(this, occupied);
+    if (this.tick % 30 === 0)
+      socialize(
+        this,
+        this.island
+          ? rooms.values()
+          : [...rooms.keys()].sort((x, y) => x - y).map((id) => rooms.get(id)),
+      );
     for (const a of this.agents) {
       if (!a.route.length && a.next <= this.minute) {
-        const peers = occupied[a.goal.id];
+        const peers = rooms.get(space(a));
         settle(a, this, peers.length);
         decide(a, this, peers);
       }
-      move(a, stepMinutes);
+      if (!this.island) move(a, stepMinutes);
+    }
+    if (this.island) {
+      moveIsland(this, stepMinutes);
+      if (this.tick % this.contacts.c.every === 0) sampleContacts(this);
     }
     this.pairs = coPresence(this.agents);
     if (this.tick) record(this);

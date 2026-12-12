@@ -56,7 +56,16 @@ export function initialize(a, rand) {
   });
   motivate(a, 360);
 }
-export function believe(a, id, quality, safety, confidence, source, time) {
+export function believe(
+  a,
+  id,
+  quality,
+  safety,
+  confidence,
+  source,
+  time,
+  map = places,
+) {
   const old = a.beliefs[id],
     alpha =
       source === "self" ? 1 : confidence * (old?.source === "self" ? 0.3 : 0.8);
@@ -72,7 +81,7 @@ export function believe(a, id, quality, safety, confidence, source, time) {
   append(a.updates, { id, ...b }, 12);
   if (
     !a.known.includes(id) &&
-    [2, 3].includes(places[id]?.type) &&
+    [2, 3].includes(map[id]?.type) &&
     a.known.length < 12
   )
     a.known.push(id);

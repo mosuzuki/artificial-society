@@ -42,6 +42,24 @@ export function metrics(w) {
     links,
     trust: links ? trust / links : null,
     groups: communities(w.agents).length,
+    ...(w.transit
+      ? {
+          boardings: w.transit.boardings,
+          refused: w.transit.denied,
+          completedTrips: Object.values(w.transit.od).reduce(
+            (s, n) => s + n,
+            0,
+          ),
+        }
+      : {}),
+    ...(w.contacts
+      ? {
+          nearEvents: w.contacts.starts,
+          nearMinutes: w.contacts.minutes,
+          sharedMinutes: w.contacts.sharedMinutes,
+          touches: w.contacts.physical,
+        }
+      : {}),
     interactions: Object.values(w.socialCounts).reduce((s, x) => s + x, 0),
   };
 }
@@ -54,6 +72,12 @@ export function record(w) {
     world: w.meta.id,
     environment: [...w.environment],
     metrics: metrics(w),
+    ...(w.island
+      ? {
+          occupancy: w.island.places.map((p) => p.occupancy),
+          vehicles: w.transit.buses.map((b) => [b.id, b.x, b.z, b.occupancy]),
+        }
+      : {}),
   };
   if (!aggregate)
     frame.trajectories = w.agents.map((a) => [
@@ -65,6 +89,7 @@ export function record(w) {
       a.health,
       a.resources,
       !!a.route.length,
+      a.mode ?? null,
     ]);
   append(w.frames, frame, frames);
 }

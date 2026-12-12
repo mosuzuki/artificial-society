@@ -1,3 +1,4 @@
+import { alternatives, depart } from "./mobility.js";
 import { advice, suggestions } from "../ai.js";
 import { context } from "./learning.js";
 import { places, route } from "./space.js";
@@ -58,46 +59,57 @@ export function evaluate(s) {
       8 * f.joy +
       (hour >= 17 && hour < 21 ? 16 : 0),
   };
-  return s.actions.map(({ target, action, minutes }, i) => {
-    const b = s.beliefs[target],
-      experience = s.knowledge[target]?.summary;
-    const components = {
-      drive: drive[action],
-      delay: -minutes * (0.18 - 0.12 * p.patience + 0.04 * n.rest),
-      risk:
-        -(1 - b?.safety || 0) *
-        (10 + 20 * p.caution + 15 * f.fear + 8 * f.anxiety - 8 * p.risk),
-      availability: ((b?.quality ?? 1) - 1) * 40,
-      recall:
-        24 *
-        s.recalled
-          .filter((e) => e.location === target)
-          .reduce((sum, e) => sum + e.weight * e.emotionalSignificance, 0),
-      knowledge: experience
-        ? 10 * experience.value - 0.12 * experience.density
-        : 0,
-      ties:
-        target === v.here
-          ? s.affinity * (p.sociability + p.cooperation) * 4
+  return s.actions.map(
+    ({ target, action, minutes, mobility, load, incentive }, i) => {
+      const b = s.beliefs[target],
+        experience = s.knowledge[target]?.summary;
+      const components = {
+        drive: drive[action],
+        delay: -minutes * (0.18 - 0.12 * p.patience + 0.04 * n.rest),
+        risk:
+          -(1 - b?.safety || 0) *
+          (10 + 20 * p.caution + 15 * f.fear + 8 * f.anxiety - 8 * p.risk),
+        availability: ((b?.quality ?? 1) - 1) * 40,
+        recall:
+          24 *
+          s.recalled
+            .filter((e) => e.location === target)
+            .reduce((sum, e) => sum + e.weight * e.emotionalSignificance, 0),
+        knowledge: experience
+          ? 10 * experience.value - 0.12 * experience.density
           : 0,
-      novelty: b ? 0 : 10 * p.curiosity,
-      commitment: s.previous[0] === target ? 10 * p.planning : 0,
-      inertia: target === v.here ? 6 * f.satisfaction : 0,
-      agenda:
-        action === s.agenda.action
-          ? 16 * p.planning * Math.min(1, (v.minute - s.agenda.started) / 720)
-          : 0,
-      variation: s.noise[i],
-    };
-    for (const k in components) if (components[k] === 0) components[k] = 0;
-    const utility = Object.values(components).reduce((x, y) => x + y, 0);
-    return { target, action, minutes, components, utility, score: utility };
-  });
+        ties:
+          target === v.here
+            ? s.affinity * (p.sociability + p.cooperation) * 4
+            : 0,
+        novelty: b ? 0 : 10 * p.curiosity,
+        commitment: s.previous[0] === target ? 10 * p.planning : 0,
+        inertia: target === v.here ? 6 * f.satisfaction : 0,
+        agenda:
+          action === s.agenda.action
+            ? 16 * p.planning * Math.min(1, (v.minute - s.agenda.started) / 720)
+            : 0,
+        variation: s.noise[i],
+      };
+      if (mobility)
+        Object.assign(components, {
+          service: incentive,
+          crowding: -load * 20 * p.caution,
+          fare: -mobility.fare * (1 + 4 * n.resources),
+          transport:
+            -0.25 *
+            (mobility.mode === "bus" ? mobility.busCost : mobility.walkCost),
+        });
+      for (const k in components) if (components[k] === 0) components[k] = 0;
+      const utility = Object.values(components).reduce((x, y) => x + y, 0);
+      return { target, action, minutes, components, utility, score: utility };
+    },
+  );
 }
 export function decide(a, w, peers) {
   const { minute, config: c, random } = w;
   const perception = perceive(a, minute, peers, w.environment[a.goal.id]);
-  const actions = options(a),
+  const actions = w.island ? alternatives(w, a) : options(a),
     recalled = retrieve(a.memory, a.known, minute, c.memory);
   motivate(a, minute);
   const state = {
@@ -179,6 +191,14 @@ export function decide(a, w, peers) {
     plan: a.plan,
   };
   a.act = action;
+  if (w.island) {
+    depart(
+      w,
+      a,
+      actions.find((x) => x.target === target),
+    );
+    return;
+  }
   if (places[target] !== a.goal) {
     a.route = route(a, places[target]);
     a.goal = places[target];

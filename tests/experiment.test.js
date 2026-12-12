@@ -6,7 +6,7 @@ import { fork, intervene, trial, difference } from "../src/experiment.js";
 import { observe } from "../src/observation.js";
 import { csv } from "../src/data.js";
 test("5 resume JSON during travel, including pending rewards and RNG", () => {
-  const w = new Simulation({ population: 100 }).run(417),
+  const w = new Simulation({ island: false, population: 100 }).run(417),
     cp = snapshot(w);
   const moving = cp.activityCounts.moving;
   assert.ok(moving > 0);
@@ -25,7 +25,7 @@ test("5 resume JSON during travel, including pending rewards and RNG", () => {
   assert.match(csv(r), /position/);
 });
 test("6 three forks, two paired replicates", () => {
-  const w = new Simulation({ population: 60 }).run(210),
+  const w = new Simulation({ island: false, population: 60 }).run(210),
     cp = snapshot(w);
   const siblings = [
     fork(cp, "A"),
@@ -48,7 +48,7 @@ test("6 three forks, two paired replicates", () => {
   }
 });
 test("Observation cannot modify the world", () => {
-  const w = new Simulation({ population: 100 }).run(75),
+  const w = new Simulation({ island: false, population: 100 }).run(75),
     initial = snapshot(w);
   const data = observe(w);
   assert.equal(data.sample.length, 10);

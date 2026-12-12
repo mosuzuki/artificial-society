@@ -11,6 +11,7 @@ export function coPresence(agents) {
   return pairs;
 }
 
+import { recordInteraction } from "./contact.js";
 import { append, remember, unit } from "./memory.js";
 import { believe } from "./cognition.js";
 export const events = [
@@ -37,9 +38,9 @@ function relation(a, b, now, origin = "formed") {
 export function seedTies(w) {
   const first = new Map();
   for (const a of w.agents) {
-    const b = first.get(a.home.id);
+    const b = first.get(a.household ?? a.home.id);
     if (!b) {
-      first.set(a.home.id, a);
+      first.set(a.household ?? a.home.id, a);
       continue;
     }
     if (!Object.keys(b.memory.social).length) {
@@ -64,7 +65,16 @@ function send(a, b, w) {
   };
   if (confidence > 0.12) {
     b.message = message;
-    believe(b, id, message.quality, message.safety, confidence, a.i, w.minute);
+    believe(
+      b,
+      id,
+      message.quality,
+      message.safety,
+      confidence,
+      a.i,
+      w.minute,
+      w.island?.places,
+    );
   }
   a.broadcast = null;
   return message;
@@ -111,6 +121,7 @@ export function interact(a, b, w, kind) {
     });
   }
   w.socialCounts[kind]++;
+  recordInteraction(w, a, b, kind);
   append(
     w.interactions,
     {

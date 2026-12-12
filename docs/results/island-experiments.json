@@ -1,0 +1,531 @@
+{
+  "version": "0.4.0",
+  "seed": 42,
+  "initialRng": 2611291111,
+  "area": 3.6,
+  "initialPopulation": 240,
+  "settings": {
+    "area": 3.6,
+    "districts": 3,
+    "facilities": 100,
+    "spacing": 1,
+    "headway": 12,
+    "vehicles": 2,
+    "capacity": 24,
+    "first": 360,
+    "last": 1320,
+    "fare": 1,
+    "rain": 0,
+    "workStart": 480,
+    "schoolStart": 480,
+    "close": 1260,
+    "lines": 4
+  },
+  "config": {
+    "interval": 120,
+    "tripLimit": 16000,
+    "frames": 24,
+    "aggregate": false,
+    "policy": "learning",
+    "contact": 0.5,
+    "events": 1500,
+    "history": 24,
+    "tieLifetime": 1440,
+    "traces": 3,
+    "reward": {
+      "relief": 1,
+      "energy": 0.2,
+      "safety": 0.3,
+      "resources": 0.45,
+      "social": 0.18,
+      "success": 0.45,
+      "time": 0.16,
+      "future": 0.1
+    },
+    "memory": {
+      "capacity": 32,
+      "halfLife": 720,
+      "retention": 2880,
+      "consolidate": 3,
+      "recall": 4
+    }
+  },
+  "measure": {
+    "radius": 2,
+    "minimum": 0.5,
+    "gap": 0,
+    "every": 2,
+    "bands": [
+      1,
+      2,
+      5,
+      10
+    ],
+    "limit": 200000
+  },
+  "arms": {
+    "control": {
+      "meta": {
+        "id": "control",
+        "parent": "initial",
+        "changes": [
+          {
+            "tick": 0,
+            "conditions": {}
+          }
+        ],
+        "branchTick": 0,
+        "modelVersion": "0.4.0",
+        "startRng": 2611291111
+      },
+      "seed": 42,
+      "area": 3.6,
+      "density": 66.66666666666667,
+      "ticks": 2880,
+      "dropped": 0,
+      "metrics": {
+        "population": 240,
+        "home": 240,
+        "work": 0,
+        "shop": 0,
+        "park": 0,
+        "moving": 0,
+        "health": 93.97749999999863,
+        "resources": 93.82900881236807,
+        "resourceSD": 4.304964843522625,
+        "age": 43.08433414339106,
+        "reward": 12.97619987601663,
+        "attempts": 5852,
+        "success": 5728,
+        "links": 2006,
+        "trust": 0.5900306843224793,
+        "groups": 27,
+        "boardings": 482,
+        "refused": 0,
+        "completedTrips": 1326,
+        "nearEvents": 2399,
+        "nearMinutes": 116261,
+        "sharedMinutes": 557282,
+        "touches": 11,
+        "interactions": 1830
+      },
+      "nearPartners": 13.591666666666667,
+      "contexts": {
+        "household": 116,
+        "residential neighborhood": 317,
+        "public space": 155,
+        "walking": 290,
+        "bus stop": 145,
+        "public transport": 881,
+        "retail": 70,
+        "restaurant": 223,
+        "workplace": 136,
+        "school": 66
+      },
+      "networkDensity": 0.05686889818688982,
+      "clusters": 1,
+      "clustering": 0.26973352478681833
+    },
+    "A": {
+      "meta": {
+        "id": "A",
+        "parent": "initial",
+        "changes": [
+          {
+            "tick": 0,
+            "regenerated": true,
+            "conditions": {
+              "spacing": 0.87
+            }
+          },
+          {
+            "tick": 0,
+            "conditions": {}
+          }
+        ],
+        "branchTick": 0,
+        "modelVersion": "0.4.0",
+        "startRng": 2611291111
+      },
+      "seed": 42,
+      "area": 3.6,
+      "density": 66.66666666666667,
+      "ticks": 2880,
+      "dropped": 0,
+      "metrics": {
+        "population": 240,
+        "home": 239,
+        "work": 0,
+        "shop": 0,
+        "park": 0,
+        "moving": 1,
+        "health": 93.87230208333179,
+        "resources": 93.63391314119743,
+        "resourceSD": 5.116158016907987,
+        "age": 43.08433414339106,
+        "reward": 12.943884814130463,
+        "attempts": 5865,
+        "success": 5736,
+        "links": 2022,
+        "trust": 0.5962802761631182,
+        "groups": 21,
+        "boardings": 451,
+        "refused": 0,
+        "completedTrips": 1327,
+        "nearEvents": 2573,
+        "nearMinutes": 115606,
+        "sharedMinutes": 552633,
+        "touches": 12,
+        "interactions": 1824
+      },
+      "nearPartners": 13.133333333333333,
+      "contexts": {
+        "household": 117,
+        "residential neighborhood": 319,
+        "public space": 159,
+        "bus stop": 135,
+        "public transport": 767,
+        "walking": 555,
+        "retail": 85,
+        "restaurant": 234,
+        "school": 62,
+        "workplace": 140
+      },
+      "networkDensity": 0.05495118549511855,
+      "clusters": 3,
+      "clustering": 0.26770768845813603
+    },
+    "B": {
+      "meta": {
+        "id": "B",
+        "parent": "initial",
+        "changes": [
+          {
+            "tick": 0,
+            "conditions": {
+              "vehicles": 1,
+              "headway": 30,
+              "capacity": 8
+            }
+          }
+        ],
+        "branchTick": 0,
+        "modelVersion": "0.4.0",
+        "startRng": 2611291111
+      },
+      "seed": 42,
+      "area": 3.6,
+      "density": 66.66666666666667,
+      "ticks": 2880,
+      "dropped": 0,
+      "metrics": {
+        "population": 240,
+        "home": 240,
+        "work": 0,
+        "shop": 0,
+        "park": 0,
+        "moving": 0,
+        "health": 94.45455208333199,
+        "resources": 94.23797614896803,
+        "resourceSD": 4.148220962174514,
+        "age": 43.08433414339106,
+        "reward": 12.769699698103116,
+        "attempts": 5767,
+        "success": 5631,
+        "links": 1940,
+        "trust": 0.5990548129183174,
+        "groups": 29,
+        "boardings": 136,
+        "refused": 4,
+        "completedTrips": 1339,
+        "nearEvents": 1321,
+        "nearMinutes": 111712,
+        "sharedMinutes": 551847,
+        "touches": 12,
+        "interactions": 1798
+      },
+      "nearPartners": 8.041666666666666,
+      "contexts": {
+        "household": 116,
+        "residential neighborhood": 110,
+        "public space": 154,
+        "walking": 187,
+        "bus stop": 65,
+        "public transport": 156,
+        "restaurant": 283,
+        "retail": 41,
+        "workplace": 143,
+        "school": 66
+      },
+      "networkDensity": 0.033647140864714084,
+      "clusters": 2,
+      "clustering": 0.14957324459452936
+    },
+    "C": {
+      "meta": {
+        "id": "C",
+        "parent": "initial",
+        "changes": [
+          {
+            "tick": 0,
+            "conditions": {
+              "workStart": 570,
+              "schoolStart": 540,
+              "close": 1020
+            }
+          }
+        ],
+        "branchTick": 0,
+        "modelVersion": "0.4.0",
+        "startRng": 2611291111
+      },
+      "seed": 42,
+      "area": 3.6,
+      "density": 66.66666666666667,
+      "ticks": 2880,
+      "dropped": 0,
+      "metrics": {
+        "population": 240,
+        "home": 240,
+        "work": 0,
+        "shop": 0,
+        "park": 0,
+        "moving": 0,
+        "health": 66.94703124999592,
+        "resources": 97.24353389027429,
+        "resourceSD": 4.29826435267965,
+        "age": 43.08433414339106,
+        "reward": 13.48163866382385,
+        "attempts": 5755,
+        "success": 5713,
+        "links": 1974,
+        "trust": 0.5958585630442327,
+        "groups": 31,
+        "boardings": 485,
+        "refused": 0,
+        "completedTrips": 1301,
+        "nearEvents": 2773,
+        "nearMinutes": 116322,
+        "sharedMinutes": 567172,
+        "touches": 6,
+        "interactions": 1824
+      },
+      "nearPartners": 15.508333333333333,
+      "contexts": {
+        "household": 116,
+        "residential neighborhood": 498,
+        "public space": 285,
+        "walking": 288,
+        "bus stop": 205,
+        "public transport": 1023,
+        "retail": 63,
+        "restaurant": 99,
+        "school": 61,
+        "workplace": 135
+      },
+      "networkDensity": 0.0648884239888424,
+      "clusters": 1,
+      "clustering": 0.2740073530740599
+    },
+    "D": {
+      "meta": {
+        "id": "D",
+        "parent": "initial",
+        "changes": [
+          {
+            "tick": 0,
+            "regenerated": true,
+            "conditions": {
+              "population": 360
+            }
+          },
+          {
+            "tick": 0,
+            "conditions": {}
+          }
+        ],
+        "branchTick": 0,
+        "modelVersion": "0.4.0",
+        "startRng": 1346818603
+      },
+      "seed": 42,
+      "area": 3.6,
+      "density": 100,
+      "ticks": 2880,
+      "dropped": 0,
+      "metrics": {
+        "population": 360,
+        "home": 356,
+        "work": 0,
+        "shop": 0,
+        "park": 0,
+        "moving": 4,
+        "health": 94.0734513888874,
+        "resources": 93.94691787528407,
+        "resourceSD": 4.025570999060237,
+        "age": 43.062487692111965,
+        "reward": 13.07835609238934,
+        "attempts": 8740,
+        "success": 8587,
+        "links": 3446,
+        "trust": 0.5649309614310171,
+        "groups": 36,
+        "boardings": 705,
+        "refused": 9,
+        "completedTrips": 2060,
+        "nearEvents": 5259,
+        "nearMinutes": 241195,
+        "sharedMinutes": 1082399,
+        "touches": 9,
+        "interactions": 2902
+      },
+      "nearPartners": 20.205555555555556,
+      "contexts": {
+        "household": 195,
+        "residential neighborhood": 868,
+        "public space": 470,
+        "public transport": 1734,
+        "walking": 545,
+        "bus stop": 373,
+        "retail": 123,
+        "restaurant": 496,
+        "workplace": 276,
+        "school": 179
+      },
+      "networkDensity": 0.05628288455586506,
+      "clusters": 1,
+      "clustering": 0.2392104021179193
+    },
+    "E": {
+      "meta": {
+        "id": "E",
+        "parent": "initial",
+        "changes": [
+          {
+            "tick": 0,
+            "conditions": {
+              "policy": "utility"
+            }
+          }
+        ],
+        "branchTick": 0,
+        "modelVersion": "0.4.0",
+        "startRng": 2611291111
+      },
+      "seed": 42,
+      "area": 3.6,
+      "density": 66.66666666666667,
+      "ticks": 2880,
+      "dropped": 0,
+      "metrics": {
+        "population": 240,
+        "home": 237,
+        "work": 0,
+        "shop": 0,
+        "park": 0,
+        "moving": 3,
+        "health": 94.59221874999902,
+        "resources": 93.82510588317633,
+        "resourceSD": 4.4506878524440445,
+        "age": 43.08433414339106,
+        "reward": 13.058064295055797,
+        "attempts": 5735,
+        "success": 5678,
+        "links": 2022,
+        "trust": 0.5946954861607222,
+        "groups": 23,
+        "boardings": 558,
+        "refused": 0,
+        "completedTrips": 1602,
+        "nearEvents": 2868,
+        "nearMinutes": 110633,
+        "sharedMinutes": 535175,
+        "touches": 9,
+        "interactions": 1791
+      },
+      "nearPartners": 15.55,
+      "contexts": {
+        "household": 137,
+        "residential neighborhood": 484,
+        "public space": 198,
+        "walking": 311,
+        "bus stop": 195,
+        "public transport": 1040,
+        "retail": 53,
+        "restaurant": 212,
+        "workplace": 165,
+        "school": 73
+      },
+      "networkDensity": 0.06506276150627616,
+      "clusters": 1,
+      "clustering": 0.26149618817215103
+    },
+    "E_crowded": {
+      "meta": {
+        "id": "E_crowded",
+        "parent": "initial",
+        "changes": [
+          {
+            "tick": 0,
+            "conditions": {
+              "vehicles": 1,
+              "headway": 30,
+              "capacity": 8,
+              "policy": "utility"
+            }
+          }
+        ],
+        "branchTick": 0,
+        "modelVersion": "0.4.0",
+        "startRng": 2611291111
+      },
+      "seed": 42,
+      "area": 3.6,
+      "density": 66.66666666666667,
+      "ticks": 2880,
+      "dropped": 0,
+      "metrics": {
+        "population": 240,
+        "home": 239,
+        "work": 0,
+        "shop": 0,
+        "park": 0,
+        "moving": 1,
+        "health": 94.85076041666578,
+        "resources": 94.63786060462611,
+        "resourceSD": 4.541368076948714,
+        "age": 43.08433414339106,
+        "reward": 13.02698138918934,
+        "attempts": 5748,
+        "success": 5685,
+        "links": 1976,
+        "trust": 0.5904306661173968,
+        "groups": 25,
+        "boardings": 173,
+        "refused": 5,
+        "completedTrips": 1604,
+        "nearEvents": 1569,
+        "nearMinutes": 106657,
+        "sharedMinutes": 527142,
+        "touches": 5,
+        "interactions": 1696
+      },
+      "nearPartners": 8.941666666666666,
+      "contexts": {
+        "household": 124,
+        "residential neighborhood": 202,
+        "public space": 219,
+        "walking": 201,
+        "bus stop": 77,
+        "public transport": 225,
+        "retail": 58,
+        "restaurant": 216,
+        "workplace": 173,
+        "school": 74
+      },
+      "networkDensity": 0.037412831241283126,
+      "clusters": 2,
+      "clustering": 0.14293148448203796
+    }
+  }
+}

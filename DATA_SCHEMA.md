@@ -1,3 +1,24 @@
+# 島のデータ 0.4.0
+
+Lab の完全JSONが再開用。island は縮尺、設定 c、ゾーン、道路、世帯と施設、transit は車両・待ちに関係する運行状態、contacts は接触計測の状態。各個体の trip、mode、room、transport、trail に進行中の移動と学習がある。閉じたイベントは内部では配列に圧縮する。研究では Analytics の表または src/data.js の research(world, table, options) で名前付き列に展開する。
+
+| 表 | 測定対象 |
+|---|---|
+| events | id、a、b、type、start、end、duration、min、mean、location、space、kind、context、indoor、vehicle、activity、modes、interaction、physical、bands、gaps、ongoing |
+| trips / od | 完了・失敗した移動の出発到着、手段、車両、待ち・乗車時間、距離、成否 / 成功した地区間移動の累計 |
+| rides / occupancy / trajectories | 停留所到着時の車両と乗客ID / 施設別在館数と上限 / 時刻ごとの位置・目的地・移動状態 |
+| network / centrality | 窓別のペアと重み、方向別信頼 / 個体別次数、重み付き次数、連結成分、集団、媒介中心性 |
+| matrix / daily / population | 行列の総数・時間・率 / 日別の個人集計 / 集団分布と全近接の日週別推移 |
+| metadata | 版、乱数、初期人口、地理・交通条件、親と変更履歴 |
+
+JSON は meta、table、rows。CSV はメタ情報を meta_ 列、配列・オブジェクトをJSONセルにする。個体・施設・車両IDは0始まり。時刻は初日0時からの分、距離はm。events は全種類を含み、時空間の選択に重なるイベントを切り詰めずに返す。進行中の行も含む。type による絞り込みは分析表に適用する。身体接触は physical 列で識別する。network と matrix は窓の境界で継続分数を切る。移動関連の表は保持履歴全体を使う。Lab のResearch CSVは従来の認知・社会行動用で、個別の接触はAnalyticsから取得する。
+
+終了イベントの既定上限は20万件で、超えると古い終了記録を10%ずつ破棄する。active は別に維持する。dropped と retainedAfter を必ず確認する。移動と車両到着は各16,000件、個人の移動履歴は96件、軌跡表示は直近100経路点。観測フレームの既定は120 tickごとに24件。集約モードは軌跡を省く。日週別の全近接開始数と分数は終了イベントの破棄後も残る。無期限に全記録を保存する場合は定期的に取得し、実験とイベントIDで突合する。
+
+---
+
+以下は0.3の仕様・検証記録。変更点は上の0.4の記述を優先する。
+
 # 研究データ 0.3.0
 
 Snapshot JSON が復元用の完全形式。共有地図を places として一度保存し、residents の home, work, goal は施設 ID、route は残り経路 [x,z] 列。復元時に同じ地図オブジェクトへ結び直す。内部個体 ID は0始まり、画面の Resident は1始まり。minute は初日0時からの分、tick は初日06:00からのステップ数。対象は自分で生成した同じ版の保存物。形式・地図・座標等は検査するが、任意の外部データに対する完全な検証器ではない。
