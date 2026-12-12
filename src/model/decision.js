@@ -1,3 +1,4 @@
+import { advice, suggestions } from "../ai.js";
 import { context } from "./learning.js";
 import { places, route } from "./space.js";
 import { append, retrieve } from "./memory.js";
@@ -20,6 +21,15 @@ export const policies = {
               ? "work"
               : "park"),
     ) ?? rows[0],
+  llm: (rows, state, proposal) =>
+    rows.find((r) => r.target === proposal.target),
+  hybrid: (rows, state, proposal) => {
+    for (const r of rows) {
+      r.bonus = r.target === proposal.target ? 25 : 0;
+      r.score += r.bonus;
+    }
+    return highest(rows, "score");
+  },
   learning: (rows) => highest(rows, "score"),
 };
 export function evaluate(s) {
@@ -116,15 +126,22 @@ export function decide(a, w, peers) {
     row.estimate = a.learning.values[phase + "-" + row.target] ?? 0;
     row.score = row.utility + 32 * row.estimate;
   }
-  const policy = a.policy ?? c.policy,
-    choice = policies[policy](rows, state);
+  const requested = a.policy ?? c.policy;
+  const high = requested === "llm" || requested === "hybrid";
+  const proposal = high ? advice(w, a, state) : null;
+  const policy =
+    high && !proposal ? (w.ai?.config.fallback ?? "learning") : requested;
+  const choice = policies[policy](rows, state, proposal);
+  suggestions(w, a, state, proposal);
   const { target, action, minutes } = choice;
   const follow = rows
     .filter((r) => r.target !== target)
     .sort((x, y) => y.utility - x.utility);
-  a.plan = follow
-    .slice(0, 1 + Math.round(a.personality.planning))
-    .map((r) => r.target);
+  a.plan =
+    proposal?.plan ??
+    follow
+      .slice(0, 1 + Math.round(a.personality.planning))
+      .map((r) => r.target);
   a.intention = {
     action,
     target,
@@ -135,13 +152,22 @@ export function decide(a, w, peers) {
   a.memory.working = { perception, recall: recalled.map((e) => e.id) };
   append(
     a.traces,
-    { minute, policy, state, rows, selected: target, plan: a.plan },
+    {
+      minute,
+      requested,
+      policy,
+      proposal,
+      state,
+      rows,
+      selected: target,
+      plan: a.plan,
+    },
     c.traces,
   );
   a.pending = {
     minute,
     context: phase,
-    learn: policy === "learning",
+    learn: policy === "learning" || policy === "hybrid",
     body: state.body,
     contacts: a.contacts,
     needs: a.needs,

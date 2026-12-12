@@ -49,6 +49,7 @@
           ><button data-tab="monitor">Cognition</button
           ><button data-tab="social">Network</button>
           <button data-tab="lab">Lab</button>
+          <button data-tab="ai">AI</button>
         </nav>
         <div class="scroll">
           <div id="agentBar" class="row">
@@ -68,6 +69,86 @@
           <section id="person"></section>
           <section id="monitor" hidden></section>
           <section id="social" hidden></section>
+          <section id="ai" hidden>
+            <h2>AI control center</h2>
+            <div id="usage"></div>
+            <form id="settings">
+              <label
+                >Decision policy<select id="policy">
+                  <option>learning</option>
+                  <option>utility</option>
+                  <option>rule</option>
+                  <option>hybrid</option>
+                  <option>llm</option>
+                </select></label
+              >
+              <label
+                >Provider<select id="ai-provider">
+                  <option value="test">Local test</option>
+                  <option value="gateway">Own gateway</option>
+                </select></label
+              >
+              <label>Model<input required id="ai-model" /></label>
+              <label>Version<input required id="ai-version" /></label>
+              <label
+                >Residents from #1<input
+                  id="ai-count"
+                  type="number"
+                  min="0"
+                  max="1000"
+                  required
+              /></label>
+              <label
+                >Min interval (min)<input
+                  id="ai-interval"
+                  type="number"
+                  min="1"
+                  required
+              /></label>
+              <label
+                >Trigger<select id="ai-trigger">
+                  <option>scheduled</option>
+                  <option>stress</option>
+                </select></label
+              >
+              <label
+                >Fallback<select id="ai-fallback">
+                  <option>learning</option>
+                  <option>utility</option>
+                </select></label
+              >
+              <label
+                >Token budget (est.)<input
+                  id="ai-tokens"
+                  type="number"
+                  min="0"
+                  required
+              /></label>
+              <label
+                >Call budget<input id="ai-calls" type="number" min="0" required
+              /></label>
+              <label
+                >Timeout (ms)<input
+                  id="ai-timeout"
+                  type="number"
+                  min="1"
+                  required
+              /></label>
+              <label>Cache<input id="ai-cache" type="checkbox" /></label>
+              <label
+                >Log inputs / outputs<input id="ai-logging" type="checkbox"
+              /></label>
+              <button class="primary" id="apply">Apply &amp; reset log</button>
+            </form>
+            <p id="notice" role="status"></p>
+            <button id="tape">Export AI log</button>
+            <p class="note">
+              Hybrid and LLM request advice for a later decision. Local test is
+              deterministic and uses no language model. Own gateway requires a
+              self-hosted backend at /api/society/decide. No API keys here.
+              Applying starts a new budget and clears earlier logs.
+            </p>
+          </section>
           <section id="lab" hidden>
             <h2>Experiment laboratory</h2>
             <div class="row">

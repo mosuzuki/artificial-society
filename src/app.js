@@ -1,3 +1,4 @@
+import { sync, control, showControl } from "./control.js";
 import { laboratory } from "./lab.js";
 import { Simulation, stepMinutes } from "./model/engine.js";
 import { snapshot, activityCounts } from "./statistics.js";
@@ -65,6 +66,8 @@ $("fast").onclick = () => {
 };
 function replace(world) {
   model = world;
+  sync(world);
+  $("notice").textContent = "";
   for (const key of ["interval", "frames"]) $(key).value = model.config[key];
   $("aggregate").checked = model.config.aggregate;
   select(selected);
@@ -111,6 +114,7 @@ function update() {
         "</b></div>",
     )
     .join("");
+  if (tab === "ai") showControl(model);
   panel(tab, model.agents[selected], model);
 }
 function frame(now) {
@@ -156,3 +160,5 @@ laboratory(
   },
   download,
 );
+
+control(() => model, download);
