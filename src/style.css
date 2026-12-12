@@ -337,3 +337,33 @@ canvas {
 [hidden] {
   display: none !important;
 }
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 12px 0;
+}
+form label {
+  display: grid;
+  gap: 5px;
+}
+input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--mint);
+}
+#saved,
+form input:not([type="checkbox"]),
+form select {
+  width: 100%;
+}
+#saved,
+#lab .row {
+  margin: 9px 0;
+}
+#file {
+  flex: 1;
+}
+#message {
+  color: var(--mint);
+  overflow-wrap: anywhere;
+}

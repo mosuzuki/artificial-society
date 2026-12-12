@@ -75,6 +75,7 @@ export function evaluate(s) {
       inertia: target === v.here ? 6 * f.satisfaction : 0,
       variation: s.noise[i],
     };
+    for (const k in components) if (components[k] === 0) components[k] = 0;
     const utility = Object.values(components).reduce((x, y) => x + y, 0);
     return { target, action, minutes, components, utility, score: utility };
   });

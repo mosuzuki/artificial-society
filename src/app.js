@@ -1,3 +1,4 @@
+import { laboratory } from "./lab.js";
 import { Simulation, stepMinutes } from "./model/engine.js";
 import { snapshot, activityCounts } from "./statistics.js";
 import { $, esc, panel } from "./panels.js";
@@ -64,6 +65,8 @@ $("fast").onclick = () => {
 };
 function replace(world) {
   model = world;
+  for (const key of ["interval", "frames"]) $(key).value = model.config[key];
+  $("aggregate").checked = model.config.aggregate;
   select(selected);
   $("seed").value = model.seed;
   acc = 0;
@@ -143,3 +146,13 @@ import("./visualization.js")
     });
   })
   .catch((e) => notify("3D unavailable · " + e.message));
+
+laboratory(
+  () => model,
+  (world) => {
+    replace(world);
+    paused = true;
+    $("pause").textContent = "Resume";
+  },
+  download,
+);

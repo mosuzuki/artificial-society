@@ -1,0 +1,108 @@
+import { append } from "./model/memory.js";
+import { communities } from "./model/social.js";
+export function activityCounts(agents) {
+  const counts = { home: 0, work: 0, shop: 0, park: 0, moving: 0 };
+  for (const a of agents) counts[a.route.length ? "moving" : a.act]++;
+  return counts;
+}
+export function metrics(w) {
+  const n = w.agents.length;
+  let health = 0,
+    resources = 0,
+    squares = 0,
+    age = 0,
+    reward = 0,
+    attempts = 0,
+    success = 0,
+    links = 0,
+    trust = 0;
+  for (const a of w.agents) {
+    health += a.health;
+    resources += a.resources;
+    squares += a.resources ** 2;
+    age += a.age;
+    reward += a.learning.total;
+    attempts += a.learning.attempts;
+    success += a.learning.successes;
+    for (const edge of Object.values(a.memory.social)) {
+      links++;
+      trust += edge.trust;
+    }
+  }
+  return {
+    population: n,
+    ...activityCounts(w.agents),
+    health: health / n,
+    resources: resources / n,
+    resourceSD: Math.sqrt(Math.max(0, squares / n - (resources / n) ** 2)),
+    age: age / n,
+    reward: reward / n,
+    attempts,
+    success,
+    links,
+    trust: links ? trust / links : null,
+    groups: communities(w.agents).length,
+    interactions: Object.values(w.socialCounts).reduce((s, x) => s + x, 0),
+  };
+}
+export function record(w) {
+  const { interval, frames, aggregate } = w.config;
+  if (w.tick % interval !== 0) return;
+  const frame = {
+    tick: w.tick,
+    minute: w.minute,
+    world: w.meta.id,
+    environment: [...w.environment],
+    metrics: metrics(w),
+  };
+  if (!aggregate)
+    frame.trajectories = w.agents.map((a) => [
+      a.i,
+      a.x,
+      a.z,
+      a.act,
+      a.goal.id,
+      a.health,
+      a.resources,
+      !!a.route.length,
+    ]);
+  append(w.frames, frame, frames);
+}
+// Deterministic systematic sample. Observation never consumes the simulation RNG.
+export function observe(w, stride = 10) {
+  if (!Number.isInteger(stride) || stride < 2 || stride > 1000)
+    throw RangeError("Invalid sample stride");
+  const sample = [];
+  for (
+    let i = w.seed % Math.min(stride, w.agents.length);
+    i < w.agents.length;
+    i += stride
+  ) {
+    const a = w.agents[i];
+    sample.push({
+      id: i,
+      activity: a.route.length ? "moving" : a.act,
+      health: Math.round(a.health),
+      x: Math.round(a.x / 10) * 10,
+      z: Math.round(a.z / 10) * 10,
+    });
+  }
+  return { tick: w.tick, minute: w.minute, stride, sample };
+}
+export function evaluateEstimate(w, estimate) {
+  const m = metrics(w),
+    errors = {};
+  for (const [key, value] of Object.entries(estimate)) {
+    if (
+      !["health", "resources", "moving", "links", "population"].includes(key) ||
+      !Number.isFinite(value)
+    )
+      throw RangeError("Invalid estimate");
+    errors[key] = {
+      estimate: value,
+      truth: m[key],
+      absoluteError: Math.abs(m[key] - value),
+    };
+  }
+  return errors;
+}

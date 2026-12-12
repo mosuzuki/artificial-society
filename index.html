@@ -48,6 +48,7 @@
           <button data-tab="person" class="on">Agent</button
           ><button data-tab="monitor">Cognition</button
           ><button data-tab="social">Network</button>
+          <button data-tab="lab">Lab</button>
         </nav>
         <div class="scroll">
           <div id="agentBar" class="row">
@@ -67,7 +68,127 @@
           <section id="person"></section>
           <section id="monitor" hidden></section>
           <section id="social" hidden></section>
-          <section id="lab">
+          <section id="lab" hidden>
+            <h2>Experiment laboratory</h2>
+            <div class="row">
+              <button id="save" class="primary">Save checkpoint</button
+              ><label><input type="checkbox" id="gzip" checked /> Gzip</label>
+            </div>
+            <p class="note" id="message" role="status">Saved in this browser</p>
+            <select aria-label="Saved checkpoints" id="saved"></select>
+            <div class="row">
+              <button id="restore">Restore</button
+              ><button id="remove">Delete</button
+              ><button id="archive">Export current</button>
+            </div>
+            <div class="row">
+              <input
+                aria-label="Import checkpoint"
+                type="file"
+                id="file"
+                accept=".json,.gz"
+              /><button id="import">Import</button>
+            </div>
+            <h3>Branch from saved checkpoint</h3>
+            <form id="design" onsubmit="return false;">
+              <label
+                >Shop supply (0–1)
+                <input
+                  id="supply"
+                  type="number"
+                  step=".05"
+                  min="0"
+                  max="1"
+                  value="0"
+              /></label>
+              <label
+                >Shop
+                <select id="facility">
+                  <option value="">All shops</option>
+                </select></label
+              >
+              <label
+                >Contact (0–1)
+                <input
+                  id="contact"
+                  type="number"
+                  step=".05"
+                  min="0"
+                  max="1"
+                  placeholder="Keep"
+              /></label>
+              <label
+                >Policy
+                <select id="trialPolicy">
+                  <option value="">Keep</option>
+                  <option>learning</option>
+                  <option>utility</option>
+                  <option>rule</option>
+                </select></label
+              >
+              <label
+                >Ticks
+                <input
+                  id="steps"
+                  type="number"
+                  required
+                  min="1"
+                  max="10000"
+                  value="240"
+              /></label>
+              <label
+                >Pairs
+                <input
+                  id="repeats"
+                  type="number"
+                  required
+                  min="1"
+                  max="10"
+                  value="1"
+              /></label>
+            </form>
+            <p class="note">
+              Fork opens a changed world. Compare runs the saved control and
+              intervention in parallel, leaving the live world intact. Workers
+              use local fallback for live AI.
+            </p>
+            <div class="row">
+              <button id="fork">Fork</button
+              ><button id="compare" class="primary">Compare</button
+              ><button id="resultFile" disabled>Results JSON</button>
+            </div>
+            <div id="results"></div>
+            <h3>Research exports</h3>
+            <div class="row">
+              <button id="csv">Research CSV</button
+              ><button id="observed">Observed JSON</button>
+            </div>
+            <form id="recording" onsubmit="return false;">
+              <label
+                >Every N ticks
+                <input
+                  type="number"
+                  id="interval"
+                  min="1"
+                  max="10000"
+                  value="120"
+                  required
+              /></label>
+              <label
+                >Keep frames
+                <input
+                  type="number"
+                  id="frames"
+                  min="1"
+                  max="100"
+                  value="24"
+                  required
+              /></label>
+              <label
+                ><input type="checkbox" id="aggregate" /> Aggregates only</label
+              >
+            </form>
+            <button id="logging">Update recording</button>
             <h2>World controls</h2>
             <div class="row">
               <label

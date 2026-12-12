@@ -1,3 +1,4 @@
+import { record } from "../observation.js";
 import { randomStream } from "./random.js";
 import { residents } from "./agents.js";
 import { updateNeeds, metabolism } from "./health.js";
@@ -26,6 +27,9 @@ export class Simulation {
     this.tick = 0;
     this.legacy = legacy;
     this.config = {
+      interval: 120,
+      frames: 24,
+      aggregate: false,
       policy: "learning",
       contact: 0.5,
       events: 1500,
@@ -39,11 +43,14 @@ export class Simulation {
     this.environment = places.map(() => 1);
     this.agents = residents(population, this.minute, this.random);
     if (!legacy) for (const a of this.agents) initialize(a, this.random.rand);
+    this.frames = [];
+    this.meta = { id: "Original", parent: null, changes: [] };
     this.interactions = [];
     this.socialCounts = Object.fromEntries(events.map((e) => [e, 0]));
     this.lost = 0;
     if (!legacy) seedTies(this);
     this.pairs = coPresence(this.agents);
+    if (this.tick) record(this);
   }
   step() {
     this.tick++;
@@ -72,6 +79,7 @@ export class Simulation {
       move(a, stepMinutes);
     }
     this.pairs = coPresence(this.agents);
+    if (this.tick) record(this);
   }
   run(steps) {
     for (let i = 0; i < steps; i++) this.step();
