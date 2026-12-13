@@ -59,21 +59,25 @@ function info(w) {
   return (
     "<h2>Island overview</h2>" +
     note(
-      "Closed population · " +
+      (w.air ? "Open population · " : "Closed population · ") +
         g.c.districts +
         " residential districts · " +
         g.places.length +
         " sites",
     ) +
     cards({
-      Residents: fmt(w.agents.length),
+      "Initial residents": fmt(w.air?.initial ?? w.agents.length),
       "Land · km²": fmt(g.c.area),
-      "People / km²": fmt(g.density),
-      Households: fmt(g.households.filter((h) => h.members.length).length),
+      "Initial / km²": fmt(g.density),
+      Households: fmt(
+        g.households.filter(
+          (h) => h.members.length && h.home !== g.airport?.hotel,
+        ).length,
+      ),
     }) +
     title("Districts") +
     table(
-      ["Zone", "Residents", "On site", "Waiting"],
+      ["Zone", "Initial", "On site", "Waiting"],
       g.zones.map((z) => [
         z.name,
         z.population,
@@ -225,10 +229,28 @@ export function resident(w, a) {
           ? "Street"
           : a.goal.kind + " " + a.goal.id + " · room " + a.room;
   return (
+    (a.travel
+      ? pair("Population status", a.travel.role + " · " + a.travel.status) +
+        pair("Travel phase", a.travel.phase ?? "—") +
+        pair("Flight", a.travel.flight ?? "—") +
+        pair(
+          "Due back / exit · minute",
+          a.travel.returnAt ?? a.travel.leaveAt ?? "—",
+        ) +
+        pair(
+          "Vaccine",
+          a.vaccine
+            ? "Day " + (1 + Math.floor(a.vaccine.minute / 1440))
+            : "None",
+        )
+      : "") +
     pair("Home district", w.island.zones[a.district].name) +
     pair("Household", a.household) +
     pair("Role", a.occupation) +
-    pair("Current location", a.mode === "dead" ? "Deceased" : loc) +
+    pair(
+      "Current location",
+      a.away ? "Off island" : a.mode === "dead" ? "Deceased" : loc,
+    ) +
     pair("Mode", a.mode) +
     pair("Today · near partners", people.size) +
     pair("Today · pair-minutes", fmt(minutes)) +
@@ -414,8 +436,8 @@ function calculate(w, id) {
     ) +
     title("Hourly starts") +
     bars(p.hours) +
-    title("Degree · number of residents") +
-    table(["Partners", "Residents"], Object.entries(p.degreeDistribution)) +
+    title("Degree · number of people") +
+    table(["Partners", "People"], Object.entries(p.degreeDistribution)) +
     title("Duration distribution") +
     table(["Minutes", "Events"], Object.entries(p.durationDistribution)) +
     title("Frequency distribution") +

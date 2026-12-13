@@ -642,3 +642,127 @@ th:first-child {
     gap: 4px 7px;
   }
 }
+.primaryNav button {
+  font-size: 13px;
+  padding: 12px 0;
+}
+.researchNav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #12212c;
+}
+.researchNav button {
+  padding: 6px 0;
+  font-size: 11px;
+}
+.board6,
+.policy,
+#spec6 {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #12232f;
+  padding: 12px;
+  margin: 10px 0;
+}
+.board6 strong {
+  font-size: 29px;
+  color: var(--mint);
+  letter-spacing: -1px;
+}
+.board6 .pair {
+  margin-bottom: 0;
+}
+.policy .row {
+  justify-content: space-between;
+}
+.policy .row label:first-child {
+  font-weight: 650;
+  color: #eef7fa;
+  font-size: 14px;
+}
+.policy .row input[type="number"] {
+  width: 66px;
+}
+.policy .rate {
+  display: grid;
+  grid-template-columns: auto auto;
+  margin-top: 10px;
+}
+.policy output {
+  text-align: right;
+  color: var(--mint);
+}
+.policy input[type="range"] {
+  width: 100%;
+  padding: 0;
+  grid-column: 1/3;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+#parameters6,
+#basic {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#parameters6 label {
+  align-content: end;
+}
+#parameters6 small {
+  font-size: 11px;
+}
+.actions6 {
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+#message6,
+#compareStatus {
+  margin: 12px 0;
+  color: var(--mint);
+}
+#links6 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#links6 a {
+  color: var(--mint);
+  text-transform: capitalize;
+}
+#data6 {
+  flex: 1;
+  min-width: 0;
+}
+.table6 {
+  overflow: auto;
+  margin: 12px 0;
+}
+.table6 table {
+  text-align: right;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table6 th,
+.table6 td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.table6 th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--panel);
+  text-align: left;
+  min-width: 100px;
+}
+.table6 small {
+  display: block;
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .primaryNav button {
+    font-size: 11px;
+  }
+  .actions6 button {
+    font-size: 12px;
+  }
+}

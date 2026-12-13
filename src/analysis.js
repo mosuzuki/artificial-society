@@ -56,6 +56,25 @@ function analysisWindow(w, options) {
     retainedAfter: w.contacts.through,
   };
 }
+// Distinct people present during a window, including a partial stay.
+function peopleInWindow(w, from, to) {
+  if (!w.air) return w.agents;
+  const ids = new Set(),
+    entered = new Map();
+  for (let i = 0; i < w.air.initial; i++) entered.set(i, 360);
+  for (const m of w.air.movements) {
+    if (m.minute > to) break;
+    if (m.type === "arrival") entered.set(m.id, m.minute);
+    else {
+      if (m.minute > from) ids.add(m.id);
+      entered.delete(m.id);
+    }
+  }
+  for (const id of entered.keys()) ids.add(id);
+  return w.agents.filter(
+    (a) => ids.has(a.i) && (a.disease?.death ?? Infinity) > from,
+  );
+}
 // Directed exposure counts, two endpoints per unordered pair. Use sparse cells for households.
 export function matrix(w, axis = "age", options = {}) {
   const meta = analysisWindow(w, options),
@@ -64,7 +83,8 @@ export function matrix(w, axis = "age", options = {}) {
   const fixed = axes.slice(0, 4).includes(axis),
     population = {},
     cells = {};
-  if (fixed) for (const a of w.agents) bump(population, label(a, axis));
+  const cohort = peopleInWindow(w, from, to);
+  if (fixed) for (const a of cohort) bump(population, label(a, axis));
   let total = 0,
     duration = 0;
   for (const { e, count, minutes } of windowEvents(
@@ -92,7 +112,7 @@ export function matrix(w, axis = "age", options = {}) {
     for (const [j, v] of Object.entries(row)) {
       if (v.count !== cells[j][i].count || v.minutes !== cells[j][i].minutes)
         reciprocal = false;
-      const n = fixed ? population[i] : w.agents.length;
+      const n = fixed ? population[i] : cohort.length;
       v.countPerPerson = v.count / n;
       v.minutesPerPerson = v.minutes / n;
       v.dailyRate = days ? v.count / n / days : null;
@@ -106,7 +126,9 @@ export function matrix(w, axis = "age", options = {}) {
     ...meta,
     axis,
     population,
-    denominator: fixed ? "row population" : "whole population",
+    denominator:
+      (fixed ? "row population" : "whole population") +
+      (w.air ? " present during window" : ""),
     total,
     duration,
     reciprocal,
@@ -218,9 +240,10 @@ export function summarize(w, options = {}) {
     p.average = p.count ? p.minutes / p.count : null;
     p.repeatFraction = p.unique ? p.repeated / p.unique : 0;
   }
-  population.meanPartners = sum / people.length;
-  population.degreeDistribution = distribution(people.map((p) => p.unique));
-  population.frequencyDistribution = distribution(people.map((p) => p.count));
+  const included = peopleInWindow(w, from, to).map((a) => people[a.i]);
+  population.meanPartners = sum / (included.length || 1);
+  population.degreeDistribution = distribution(included.map((p) => p.unique));
+  population.frequencyDistribution = distribution(included.map((p) => p.count));
   return { ...meta, people, population, edges: [...edges.values()] };
 }
 // Exact undirected unweighted Brandes paths. Selected weight only changes node strength.

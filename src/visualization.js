@@ -3,6 +3,8 @@ import { coast, elevation } from "./model/island.js";
 import { randomStream } from "./model/random.js";
 import { statusColor } from "./health-colors.js";
 const palette = {
+  airport: 0x658ca9,
+  hotel: 0xcba97f,
   house: 0xf5d3a8,
   apartment: 0xf2e6cd,
   office: 0x87b0c7,
@@ -195,6 +197,28 @@ function layout(scene, g) {
           ]);
     }
   }
+  if (g.airport) {
+    const box = (x, y, z, w, h, d, c) =>
+      base.push([x * scale, y, z * scale, w * scale, h, d * scale, c]);
+    box(-450, 0.35, -450, 565, 0.65, 46, 0xadc3aa);
+    box(-450, 0.78, -450, 548, 0.65, 36, 0x344354);
+    for (const off of [-15, 15])
+      box(-450, 1.2, -450 + off, 530, 0.2, 1.4, 0xf5f4df);
+    for (let i = -680; i <= -220; i += 30)
+      box(i, 1.3, -450, 16, 0.24, 1.8, 0xffffff);
+    for (const x of [-697, -201])
+      for (let i = -10; i <= 10; i += 4)
+        box(x, 1.25, -450 + i, 18, 0.24, 2, 0xf8f7ff);
+    box(-400, 0.76, -401, 20, 0.6, 76, 0x626f78);
+    box(-400, 0.8, -390, 107, 0.6, 59, 0x687989);
+    box(-400, 1.2, -407, 1.8, 0.2, 62, 0xffda73);
+    for (const x of [-430, -405, -380]) box(x, 3, -362, 7, 5, 20, 0xe7f1ec);
+    box(-461, 12, -340, 10, 24, 10, 0xf1efe1);
+    box(-461, 26, -340, 17, 6, 17, 0x345878);
+    box(-461, 30, -340, 19, 2, 19, 0xf6e5b5);
+    for (let x = -717; x <= -182; x += 36)
+      for (const z of [-469, -431]) box(x, 1.8, z, 2, 2, 2, 0xffce42);
+  }
   for (const z of g.zones) {
     markers.push(
       [z.x, 1.7, z.z, 17 * scale, 2, 17 * scale, 0xffb243],
@@ -208,6 +232,36 @@ function layout(scene, g) {
     walls: batch(scene, new T.BoxGeometry(), buildings),
     roofs: batch(scene, new T.BoxGeometry(), roofs),
   };
+}
+function aircraft() {
+  const root = new T.Group();
+  function piece(geom, c, x, y, z) {
+    const m = new T.Mesh(geom, new T.MeshLambertMaterial({ color: c }));
+    m.position.set(x, y, z);
+    root.add(m);
+    return m;
+  }
+  const white = 0xf7fafb,
+    teal = 0x087f89;
+  piece(new T.CapsuleGeometry(2.6, 28, 5, 16), white, 0, 0, 0).rotation.z =
+    Math.PI / 2;
+  piece(new T.SphereGeometry(2.2, 12, 7), 0x254259, 13, 1, 0);
+  for (const side of [-1, 1]) {
+    const wing = piece(new T.BoxGeometry(5, 1, 17), white, -2, 0, side * 9);
+    wing.rotation.y = -0.34 * side;
+    piece(new T.BoxGeometry(3, 0.8, 7), teal, -12, 1, side * 4).rotation.y =
+      -0.25 * side;
+    piece(
+      new T.CylinderGeometry(1.4, 1.4, 5, 10),
+      teal,
+      1,
+      -1.5,
+      side * 7,
+    ).rotation.z = Math.PI / 2;
+    piece(new T.BoxGeometry(23, 0.85, 0.3), teal, 0, 0.45, side * 2.56);
+  }
+  piece(new T.BoxGeometry(4, 7, 1), teal, -13, 4, 0).rotation.z = 0.3;
+  return root;
 }
 export function createView(view, onSelect) {
   const scene = new T.Scene(),
@@ -228,6 +282,7 @@ export function createView(view, onSelect) {
     cx = 0,
     cz = 0,
     mesh,
+    plane,
     g,
     art,
     buses,
@@ -286,7 +341,12 @@ export function createView(view, onSelect) {
       map.add(m);
       return m;
     };
-    mesh = make(new T.CapsuleGeometry(0.55, 1.05, 2, 5), world.agents.length);
+    plane = aircraft();
+    map.add(plane);
+    mesh = make(
+      new T.CapsuleGeometry(0.55, 1.05, 2, 5),
+      world.agents.length + 64,
+    );
     buses = make(
       new T.BoxGeometry(),
       64,
@@ -389,9 +449,36 @@ export function createView(view, onSelect) {
       a = agents[selected],
       scale = Math.max(1, dist / 490);
     const { cut, mobility, contact, focus, context, type, heat } = options;
+    if (agents.length > mesh.instanceMatrix.count) {
+      map.remove(mesh);
+      mesh.dispose();
+      mesh = new T.InstancedMesh(
+        mesh.geometry,
+        mesh.material,
+        agents.length + 128,
+      );
+      mesh.frustumCulled = false;
+      map.add(mesh);
+    }
+    mesh.count = agents.length;
+    const p = w.air?.aircraft;
+    plane.visible = !!p && p.status !== "offshore";
+    if (plane.visible) {
+      plane.position.set(p.x, p.y, p.z);
+      plane.scale.setScalar(g.scale * Math.max(1, Math.min(2, dist / 1300)));
+      plane.rotation.y =
+        p.status === "taxi in"
+          ? -Math.PI / 2
+          : p.status === "taxi out"
+            ? Math.PI / 2
+            : 0;
+      plane.rotation.z =
+        p.status === "climb" ? 0.19 : p.status === "approach" ? -0.12 : 0;
+    }
+    renderer.domElement.dataset.flight = p?.status ?? "closed";
     art.walls.visible = art.roofs.visible = !cut;
     for (const b of agents) {
-      if (b.mode === "dead") {
+      if (b.away || b.mode === "dead") {
         instance(mesh, b.i, b.x, -100, b.z, 0, 0, 0, 0x9da7af);
         continue;
       }
@@ -419,7 +506,7 @@ export function createView(view, onSelect) {
       );
     }
     dirty(mesh);
-    ring.visible = a.mode !== "dead";
+    ring.visible = !a.away && a.mode !== "dead";
     ring.position.set(a.x, scale * 3 + 1, a.z);
     ring.scale.setScalar(2.1 * scale);
     buses.count = Math.min(64, w.transit.buses.length);
@@ -534,6 +621,12 @@ export function createView(view, onSelect) {
       el.style.top = (-vec.y * 0.5 + 0.5) * 100 + "%";
     });
   }
+  draw.airport = () => {
+    if (!g?.airport) return;
+    cx = -435 * g.scale;
+    cz = -395 * g.scale;
+    dist = 570 * g.scale;
+  };
   draw.reset = () => {
     if (g) reset();
   };

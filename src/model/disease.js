@@ -1,4 +1,6 @@
 // Fictional teaching clock, all durations in model minutes. Independent of social RNG.
+import { recordCase } from "./population.js";
+import { protection } from "./interventions.js";
 import { randomStream } from "./random.js";
 import { notice, care, release } from "./care.js";
 import {
@@ -54,7 +56,7 @@ function validate(p) {
       throw RangeError("Invalid disease setting " + k);
   }
 }
-function healthy() {
+export function healthy() {
   return {
     infection: "S",
     clinical: "none",
@@ -80,10 +82,11 @@ export function introduce(w, n = 5, settings = {}, seed = w.seed) {
     throw Error("Requires an island and uint32 seed");
   const pool = w.agents.filter(
     (a) =>
-      !a.disease ||
-      (a.disease.infection === "S" && a.disease.vital === "alive"),
+      !a.away &&
+      (!a.disease ||
+        (a.disease.infection === "S" && a.disease.vital === "alive")),
   );
-  if (!Number.isSafeInteger(n) || n < 1 || n > pool.length)
+  if (!Number.isSafeInteger(n) || n < (w.air ? 0 : 1) || n > pool.length)
     throw RangeError("Choose 1 to " + pool.length + " susceptible residents");
   if (!w.epidemic) {
     const p = { ...profile, ...settings };
@@ -101,7 +104,10 @@ export function introduce(w, n = 5, settings = {}, seed = w.seed) {
       published: [],
     };
     reseed(w, seed);
-    for (const a of w.agents) a.disease = healthy();
+    for (const a of w.agents) {
+      a.disease = healthy();
+      if (a.vaccine) a.disease.vaccinations.push({ ...a.vaccine });
+    }
   } else if (Object.keys(settings).length)
     throw Error("Profile fixed after introduction");
   beginDay(w);
@@ -118,10 +124,22 @@ export function introduce(w, n = 5, settings = {}, seed = w.seed) {
     infect(w, a, random.rand, null);
   }
   d.rng = random.state();
+  if (w.air) w.air.peak = Math.max(w.air.peak, d.active);
   finishInterval(w);
   return ids.slice();
 }
-function infect(w, a, rand, source) {
+export function arrivalExposure(w, a) {
+  const r = randomStream(w.epidemic.rng);
+  infect(w, a, r.rand, null, "external");
+  w.epidemic.rng = r.state();
+}
+function infect(
+  w,
+  a,
+  rand,
+  source,
+  origin = source == null ? "initial" : "local",
+) {
   const d = w.epidemic,
     h = a.disease,
     p = d.profile,
@@ -134,6 +152,7 @@ function infect(w, a, rand, source) {
   h.infection = "E";
   h.episodes.push({
     infected: now,
+    origin,
     source,
     infectious: null,
     onset: null,
@@ -141,7 +160,13 @@ function infect(w, a, rand, source) {
     death: null,
   });
   h.due = { begin, end, onset, assess: null };
-  event(w, a, "newInfections", { source });
+  if (w.air) {
+    recordCase(w, origin);
+    const row = d.days.at(-1);
+    const key = origin === "initial" ? "initialCases" : origin;
+    row[key] = (row[key] ?? 0) + 1;
+  }
+  event(w, a, "newInfections", { source, origin });
   if (source === null) d.days.at(-1).imports++;
 }
 function outcome(w, a, rand, reportRandom) {
@@ -167,6 +192,7 @@ function outcome(w, a, rand, reportRandom) {
     h.recoveries++;
     event(w, a, "recovered");
     h.immuneSince = w.minute;
+    if (w.air) h.pausedImmune = 0;
     h.immunity = 1;
     event(w, a, "immunityGained");
     if (felt) notice(w, a, "symptoms resolved");
@@ -179,7 +205,10 @@ function advance(w, a, rand, reportRandom) {
   if (h.vital === "dead" || h.infection === "S") return;
   if (h.infection === "R") {
     if (p.waning) {
-      h.immunity = Math.max(0, 1 - (t - h.immuneSince) / p.immuneMinutes);
+      h.immunity = Math.max(
+        0,
+        1 - (t - h.immuneSince - (h.pausedImmune ?? 0)) / p.immuneMinutes,
+      );
       if (!h.immunity) {
         h.infection = "S";
         event(w, a, "immunityLost");
@@ -230,7 +259,7 @@ export function progress(w) {
   beginDay(w);
   const r = randomStream(d.rng),
     o = randomStream(d.reportingRng);
-  for (const a of w.agents) advance(w, a, r.rand, o.rand);
+  for (const a of w.agents) if (!a.away) advance(w, a, r.rand, o.rand);
   d.rng = r.state();
   d.reportingRng = o.state();
   publish(w);
@@ -248,7 +277,7 @@ export function contactReceiver(w) {
       w.minute - a.disease.episodes.at(-1).infectious,
     );
     if (elapsed <= 0) return;
-    if (r.rand() < 1 - (1 - d.profile.chance) ** elapsed)
+    if (r.rand() < (1 - (1 - d.profile.chance) ** elapsed) * protection(b))
       infect(w, b, r.rand, a.i);
     d.rng = r.state();
   };
@@ -287,7 +316,9 @@ export function checkDisease(w) {
     w.agents.filter((a) => a.disease.admitted).length !== d.bedsUsed ||
     w.agents.filter(
       (a) =>
-        a.disease.vital === "alive" && ["E", "I"].includes(a.disease.infection),
+        !a.away &&
+        a.disease.vital === "alive" &&
+        ["E", "I"].includes(a.disease.infection),
     ).length !== d.active
   )
     throw Error("Invalid health checkpoint");

@@ -1,3 +1,4 @@
+import { restrict } from "./interventions.js";
 import { perceived } from "./care.js";
 import { alternatives, depart } from "./mobility.js";
 import { advice, suggestions } from "../ai.js";
@@ -125,7 +126,7 @@ export function decide(a, w, peers) {
   const { minute, config: c, random } = w;
   const perception = perceive(a, minute, peers, w.environment[a.goal.id]);
   if (a.disease) perception.healthSignals = perceived(a);
-  const actions = w.island ? alternatives(w, a) : options(a),
+  const actions = w.island ? restrict(w, a, alternatives(w, a)) : options(a),
     recalled = retrieve(a.memory, a.known, minute, c.memory);
   motivate(a, minute);
   const state = {
@@ -153,6 +154,7 @@ export function decide(a, w, peers) {
     actions,
     noise: actions.map(() => random.rand() * 6),
   };
+  if (a.restriction?.minute === minute) state.restriction = a.restriction;
   const rows = evaluate(state);
   const phase = context(minute);
   for (const row of rows) {

@@ -1,0 +1,107 @@
+
+> artificial-society@0.6.0 test
+> node --test
+
+{ calls: 2, applied: 1, tokens: 1517 }
+✔ 7 bounded provider, revalidation, fallback, deterministic applied-action replay (105.74698ms)
+✔ bounded scientist commands, detached data, root is protected (35.795127ms)
+baseline and interventions [ 24, 1, 22, 22 ]
+memory 24 22
+✔ 1 body, traits and local conditions independently affect choice (38.983318ms)
+✔ 2 recall changes a decision at identical perception (4.983348ms)
+✔ memory bounded, consolidated and forgotten (0.681376ms)
+{ moving: 61, tick: 1417, rng: 3379137434, bytes: 1744097 }
+{ i: 0, changed: 29, resources: -11.081940230636441 }
+{ i: 1, changed: 36, resources: -12.59822415588539 }
+✔ 5 resume JSON during travel, including pending rewards and RNG (1224.450982ms)
+✔ 6 three forks, two paired replicates (608.287035ms)
+✔ Observation cannot modify the world (60.811706ms)
+H4 32 8 peak beds 2 32
+H5 {
+  day: 1,
+  visits: 56,
+  visitors: 28,
+  tests: 28,
+  diagnoses: 28,
+  reports: 28,
+  admissions: 11,
+  discharges: 11,
+  reportedDeaths: 0,
+  inpatients: 0
+}
+✔ H1 · passive before introduction, old island checkpoint, no invisible activity after extinction (421.758874ms)
+✔ H2 · separated states, waning, repeat episodes, daily balance, colors (53.508607ms)
+✔ H3 · only sampled proximity can create secondary events; daily and person records reconcile (135.101831ms)
+✔ H4 · clinical events, death stops every activity and delayed notification survives (284.855157ms)
+✔ H5/H7 · exact JSON restart with pending reports and a running branch, discharge and testing (683.977938ms)
+✔ H6 · repeated seeds, bounded trials, right-censored waves excluded from completed durations (540.493239ms)
+✔ H8 · passive reporting, observed and privileged capabilities, all research tables (721.234954ms)
+✔ H9/H10 · subjective input excludes infection status, actual symptoms influence choices and memories (44.251891ms)
+✔ H11 · a passenger death releases the seat and cannot resume on alighting (106.531335ms)
+✔ H12 · midnight snapshots, reporting delay crossing a day, and observer isolation (68.837632ms)
+{
+  board: 216,
+  alight: 216,
+  denied: 37,
+  maxStep: 77.50000000000003,
+  nearBus: 266
+}
+{ count: 195, minutes: 2268, edges: 148 }
+✔ coast, terrain, frontage and walking & bus graph connectivity (199.05259ms)
+✔ closed population, rooms, continuous travel, capacity and onboard measurement (1221.321983ms)
+✔ walls block proximity and room sharing, sustained near and separate shared bands (3.624764ms)
+✔ minimum duration, brief gaps and clipped windows (1.335229ms)
+✔ matrix reciprocity, totals, weighted edges, exports and Brandes (169.458823ms)
+✔ JSON resumption with passengers, memory, contact windows, learning and forks (961.610087ms)
+✔ midnight gap, minimum duration and event start attributed to original day (1.059094ms)
+✔ contact definitions are passive and results are detached (177.430808ms)
+✔ default population reproduces the pre-refactor trajectory at noon (149.184995ms)
+✔ replay, bounds and conservation across a day boundary (399.330524ms)
+✔ co-presence counts unordered stationary pairs (0.357768ms)
+✔ aircraft manifest, terminal, city transit, outbound and exact in-flight replay (573.350386ms)
+✔ residents retain ID, memory, ties and health offshore and after delayed return (1286.815859ms)
+✔ zero rates leave actions, manifests, random streams and epidemic unchanged (271.783153ms)
+✔ scheduled day 2 activation, vaccination denominator, closed entry and movement ledger survive restore (1167.778499ms)
+✔ optional choices only, food and care remain available (9.847635ms)
+✔ open stocks, origins, deaths, ledgers and daily files agree with individual histories (498.35335ms)
+✔ five independent arms paired within each seed (889.582509ms)
+✔ outside scenario none with zero seeds generates no disease, high generates external events (275.393662ms)
+✔ vaccine protection is applied independently from recovery and severity (8.156331ms)
+✔ invalid open population ledgers, manifest and policies fail before loading (36.574023ms)
+[
+  {
+    policy: 'learning',
+    shock: true,
+    visits: 553,
+    affected: 73,
+    share: 0.13200723327305605,
+    negative: 70
+  },
+  {
+    policy: 'utility',
+    shock: true,
+    visits: 535,
+    affected: 77,
+    share: 0.14392523364485982,
+    negative: 0
+  },
+  {
+    policy: 'learning',
+    shock: false,
+    visits: 543,
+    affected: 244,
+    share: 0.44935543278084716,
+    negative: 20
+  }
+]
+{ initial: 0.7126643318717834, trust: 1, count: 6, forwarded: 0.7 }
+✔ 3 shop supply shock compared to no bandit and unchanged world (2966.881649ms)
+✔ 4 repeated contacts form ties and information is relayed (1.46904ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5349.449985
