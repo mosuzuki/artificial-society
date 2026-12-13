@@ -1,3 +1,9 @@
+# 人口健康層 0.5
+
+src/model/engine.js が任意の疾病モジュールを呼ぶ。contact.js は一度の距離計算から近接区間をコールバックで通知し、disease.js が個体ごとの経過を更新する。care.js が診療所、記憶、本人向けの症状入力をつなぐ。surveillance.js が報告待ち、日別の発生数と保有数を管理する。可視化は health-ui.js と visualization.js、研究用の表と反復は health-research.js と health-worker.js に分離した。旧版の接触処理自体は疾病に関する乱数を消費しない。疾病を有効にした後は、接触の計測条件が疾病経過と将来の行動にも影響する。
+
+---
+
 # Island World 0.4 の構成
 
 - src/model/island.js が各世界の海岸、地形、道路グラフ、建物、世帯、ノード間の経路を生成する。旧地図は比較実験専用。

@@ -1,8 +1,20 @@
-# Artificial Society Laboratory · 0.4.0
+# Artificial Society Laboratory · 0.5.0
 
 [島を開く](https://mosuzuki.github.io/artificial-society/) · [検証結果](VALIDATION.md) · [性能](PERFORMANCE.md) · [変更履歴](CHANGELOG.md)
 
 海に囲まれた架空の島に1,000人が暮らす計算実験環境です。3つの居住地区と中心市街地に計100施設があり、住民は徒歩やバスで移動します。実際に生じた個体間の近接、同室、交流、身体接触を区別して記録します。現実の人口への較正は行っていません。
+
+## 仮想疾病を導入する
+
+1. 右の **Health** を開く。通常の島には疾病がありません。Disease & reporting assumptions で仮想時計、免疫減衰、病床、報告などを設定できます。
+2. New exposures に人数を入れ、**Introduce now** を押します。選ばれた住民は黄色の E から始まります。青は S、赤は I、緑は R です。死亡者は記録に残り、地図から消えます。Disease colors で色分けを切り替えられます。
+3. **Run headless** で早送りできます。Pause で停止し、Return to 3D で同じ時点の島を表示します。Agent で研究者用の履歴と本人の認識を確認できます。
+4. Health 下部の Research tables から CSV / JSON を取得します。epidemic にはモデル内の真値、surveillance には医療・報告の観測値が入ります。
+5. 同じ初期世界で反復するには導入前に Pause を押し、Health の Repeated experiments で試行数と時間を指定して Run in worker を押します。導入済みなら現在の経過を引き継ぎます。元の世界は変更しません。保存・復元は Lab を使います。
+
+短縮した仮想時間と教育用の仮定を使います。実在の疾患に対する予測や医療上の判断には使えません。
+
+[疾病モデル](DISEASE_MODEL.md) · [医療システム](HEALTH_SYSTEM.md) · [サーベイランス](SURVEILLANCE_MODEL.md) · [1,000人の72時間反復結果](docs/results/health-repeats.json)
 
 ## 操作
 
