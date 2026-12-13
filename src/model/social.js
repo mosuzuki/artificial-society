@@ -3,7 +3,7 @@ export function coPresence(agents) {
   const occupancy = new Map();
   let pairs = 0;
   for (const a of agents) {
-    if (a.route.length || a.mode === "dead") continue;
+    if (a.away || a.route.length || a.mode === "dead") continue;
     const n = occupancy.get(a.goal.id) ?? 0;
     pairs += n;
     occupancy.set(a.goal.id, n + 1);
@@ -110,6 +110,10 @@ export function interact(a, b, w, kind) {
     x.loneliness = Math.max(0, x.loneliness - (kind === "encounter" ? 1 : 9));
     if (kind === "cooperation") x.energy = Math.min(100, x.energy + 2);
     if (kind === "competition") x.energy = Math.max(0, x.energy - 2);
+    if (w.air && kind !== "encounter") {
+      x.socialUntil = now + 15;
+      x.socialPartner = y.i;
+    }
     x.contacts++;
     remember(x, now, w.config.memory, {
       event: kind,
@@ -140,7 +144,7 @@ export function socialize(w, occupied) {
   const rand = w.random.rand;
   if (w.tick % 240 === 0)
     for (const a of w.agents) {
-      if (a.mode === "dead") continue;
+      if (a.away || a.mode === "dead") continue;
       for (const [id, r] of Object.entries(a.memory.social)) {
         const gap = w.minute - r.last;
         if (gap > 240) {

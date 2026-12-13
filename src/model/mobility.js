@@ -1,3 +1,4 @@
+import { distance, unique } from "./population.js";
 import { path, roomPoint, open, hours } from "./island.js";
 import { types } from "./space.js";
 import { append, remember } from "./memory.js";
@@ -20,7 +21,7 @@ export function fleet(g) {
   const routes = [],
     buses = [],
     c = g.c;
-  for (let d = 1; d <= g.c.districts; d++) {
+  for (let d = 1; d < g.zones.length; d++) {
     const stops = [g.zones[d].stop, g.zones[0].stop],
       k = d === 2 ? 1.25 : d === 3 ? 0.9 : 1;
     const line = {
@@ -29,7 +30,12 @@ export function fleet(g) {
       headway: c.headway * k,
       first: c.first,
       last: c.last,
-      vehicles: d <= c.lines ? c.vehicles : 0,
+      vehicles:
+        d === g.airport?.district && c.lines
+          ? Math.min(2, c.vehicles)
+          : d <= c.lines
+            ? c.vehicles
+            : 0,
     };
     routes.push(line);
     for (let i = 0; i < line.vehicles; i++) {
@@ -68,7 +74,7 @@ export function fleet(g) {
   };
 }
 const footSpeed = (a, c) => a.speed * (1 - 0.25 * c.rain);
-function estimate(w, a, to) {
+export function estimate(w, a, to) {
   const g = w.island,
     c = g.c,
     from = a.goal,
@@ -193,6 +199,7 @@ export function depart(w, a, choice) {
     m = choice.mobility;
   if (from === to) return;
   const via = m.mode === "bus";
+  if (w.air) unique(w, "outings", a.i);
   from.occupancy--;
   a.goal = to;
   a.mode = "walk";
@@ -279,9 +286,12 @@ function pedestrian(w, a, dt) {
     t.abandoned = true;
     a.route = finalFrom(g, t.origin, p);
   }
-  t.distance += advance(g, a, footSpeed(a, g.c), dt);
+  const delta = advance(g, a, footSpeed(a, g.c), dt);
+  t.distance += delta;
+  if (w.air) distance(w, delta);
   if (a.route.length) return;
   if (a.mode === "enter") {
+    if (w.air && p !== a.home) unique(w, "facilityUsers", a.i);
     finish(w, a, true);
     a.mode = "stay";
     a.next =
@@ -311,7 +321,7 @@ function pedestrian(w, a, dt) {
       source: "self",
       confidence: 1,
     };
-    if (a.pending.learn) {
+    if (a.pending?.learn) {
       const key = a.pending.context + "-" + p.id;
       a.learning.values[key] =
         (a.learning.values[key] ?? 0) * (1 - a.learning.rate) - a.learning.rate;
@@ -347,7 +357,12 @@ function pedestrian(w, a, dt) {
   }
   p.occupancy++;
   a.mode = "enter";
-  a.room = p.type === 0 ? g.households[a.household].room : a.i % p.rooms;
+  a.room =
+    p.kind === "airport"
+      ? 1
+      : p.type === 0
+        ? g.households[a.household].room
+        : a.i % p.rooms;
   const [x, z] = roomPoint(p, a.room, a.i);
   a.route = [
     [p.x, z, -1],
@@ -378,6 +393,7 @@ function vehicle(w, b, queue, dt) {
       a.trip.board = w.minute;
       a.trip.vehicle = b.id;
       a.trip.fare = g.c.fare;
+      if (w.air) unique(w, "busUsers", a.i);
       b.passengers.push(a.i);
       b.boardings++;
       w.transit.boardings++;
@@ -401,6 +417,7 @@ function vehicle(w, b, queue, dt) {
     a.x = b.x;
     append(a.trail, [b.x, b.z], 100);
     a.z = b.z;
+    if (w.air) distance(w, delta);
     a.trip.distance += delta;
     a.trip.ride += dt;
     if (!b.route.length) {

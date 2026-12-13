@@ -95,7 +95,7 @@ export function healthTable(w, table) {
       {
         ...meta,
         world: w.meta,
-        initial: w.agents.length,
+        initial: w.air?.initial ?? w.agents.length,
         settings: w.config,
         island: w.island.c,
         profileVersion: d.model,
@@ -112,6 +112,14 @@ export function healthTable(w, table) {
       if (table === "states")
         rows.push({
           id,
+          ...(w.air
+            ? {
+                onIsland: !a.away && a.mode !== "dead",
+                role: a.travel.role,
+                travelStatus: a.travel.status,
+                vaccinated: !!a.vaccine,
+              }
+            : {}),
           age: a.age,
           bodyHealth: a.health,
           status: h.infection,
@@ -211,7 +219,7 @@ export function replicate(
   );
   return {
     checkpoint: cp.checkpoint,
-    initial: cp.population,
+    initial: cp.air?.initial ?? cp.population,
     worldSeed: cp.seed,
     baseRng: cp.rng,
     settings: cp.config,

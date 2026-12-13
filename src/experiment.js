@@ -83,6 +83,7 @@ export function fork(checkpoint, id, changes = {}, seed) {
     : restore(cp);
   if (restart) {
     if (
+      cp.air ||
       cp.epidemic ||
       cp.environment.some((x) => x !== 1) ||
       cp.ai ||
@@ -130,7 +131,7 @@ export function result(w, { health = true } = {}) {
     settings: structuredClone({
       config: w.config,
       island: w.island?.c,
-      initialPopulation: w.agents.length,
+      initialPopulation: w.air?.initial ?? w.agents.length,
     }),
     ...(w.island
       ? {

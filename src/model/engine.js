@@ -1,3 +1,6 @@
+import { airport } from "./airport.js";
+import { initializeAir, fly } from "./air.js";
+import { startDay, activity } from "./population.js";
 import { finishInterval } from "./surveillance.js";
 import { progress, contactReceiver } from "./disease.js";
 import { contactState, sampleContacts } from "./contact.js";
@@ -21,6 +24,7 @@ export class Simulation {
     population = 1000,
     legacy = false,
     island = {},
+    air = null,
     config = {},
   } = {}) {
     if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
@@ -53,6 +57,7 @@ export class Simulation {
     if (!legacy && island !== false) {
       this.island = geography(population, island);
       assign(this);
+      if (air) airport(this.island);
       this.transit = fleet(this.island);
       this.contacts = contactState(config.measure);
       this.environment = this.island.places.map(() => 1);
@@ -64,6 +69,11 @@ export class Simulation {
     this.lost = 0;
     if (!legacy) seedTies(this);
     this.pairs = coPresence(this.agents);
+    if (air && this.island) {
+      initializeAir(this, air);
+      startDay(this);
+      activity(this);
+    }
   }
   step() {
     this.tick++;
@@ -78,12 +88,14 @@ export class Simulation {
       return;
     }
 
+    if (this.air) startDay(this);
     if (this.epidemic) progress(this);
+    if (this.air) fly(this);
     const space = (a) =>
       this.island ? a.goal.id * 100000 + a.room : a.goal.id;
     const rooms = new Map();
     for (const a of this.agents) {
-      if (a.mode === "dead") continue;
+      if (a.away || a.mode === "dead") continue;
       if (!a.route.length) {
         const key = space(a);
         if (!rooms.has(key)) rooms.set(key, []);
@@ -100,6 +112,8 @@ export class Simulation {
       );
     for (const a of this.agents) {
       if (
+        a.away ||
+        a.travel?.phase ||
         a.mode === "dead" ||
         a.disease?.admitted ||
         a.disease?.test === "pending"
@@ -117,6 +131,7 @@ export class Simulation {
       if (this.tick % this.contacts.c.every === 0)
         sampleContacts(this, contactReceiver(this));
     }
+    if (this.air) activity(this);
     if (this.epidemic) finishInterval(this);
     this.pairs = coPresence(this.agents);
     if (this.tick) record(this);

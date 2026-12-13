@@ -1,10 +1,11 @@
 // Model days start at midnight. Counts describe events; stocks are point samples.
+import { population } from "./population.js";
 export const day = (minute) => 1 + Math.floor(minute / 1440);
 export function counts(w) {
-  const initial = w.agents.length;
+  const initial = w.air?.initial ?? w.agents.length;
   const x = {
     initial,
-    alive: initial,
+    alive: w.agents.length,
     S: 0,
     E: 0,
     I: 0,
@@ -21,6 +22,15 @@ export function counts(w) {
   };
   for (const a of w.agents) {
     const h = a.disease;
+    if (a.away) {
+      x.alive--;
+      if (h) {
+        x.ever += Number(h.episodes.length > 0);
+        x.infections += h.episodes.length;
+        x.recoveries += h.recoveries;
+      }
+      continue;
+    }
     if (!h) {
       x.S++;
       continue;
@@ -43,7 +53,15 @@ export function counts(w) {
   return {
     ...x,
     current: x.E + x.I,
-    attack: x.ever / initial,
+    ...(w.air ? population(w) : {}),
+    attack:
+      x.ever /
+      (w.air
+        ? initial +
+          w.agents.filter(
+            (a) => a.travel.role === "visitor" && a.travel.arrival != null,
+          ).length
+        : initial),
     immuneShare: x.alive ? x.immune / x.alive : null,
   };
 }
@@ -54,6 +72,7 @@ export function beginDay(w) {
     day: day(w.minute),
     from: w.minute,
     newInfections: 0,
+    ...(w.air ? { initialCases: 0, external: 0, local: 0 } : {}),
     imports: 0,
     onsets: 0,
     deaths: 0,
@@ -102,7 +121,7 @@ export function publish(w) {
 }
 export function finishInterval(w) {
   const d = w.epidemic;
-  if (d.active === 0 && d.waves.at(-1).end === null)
+  if (d.active === 0 && d.waves.at(-1)?.end === null)
     d.waves.at(-1).end = w.minute;
   if (!d.timeline.length || w.minute % 60 === 0) {
     const last = d.timeline.at(-1);

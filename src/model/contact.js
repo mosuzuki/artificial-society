@@ -1,5 +1,7 @@
 // End-of-interval sampling. No agent random draws, and no dependence on the renderer.
+import { near } from "./population.js";
 export const contexts = [
+  "airport",
   "household",
   "residential neighborhood",
   "workplace",
@@ -298,11 +300,12 @@ export function sampleContacts(w, onNear = null) {
       (shared || size <= 5 || clearSight(p, q, w.island.places))
     ) {
       sample(s, a, b, p, "near", now, d, dt);
+      if (w.air) near(w, a, b, dt);
       onNear?.(a, b, dt);
     }
   }
   for (const b of w.agents) {
-    if (b.mode === "dead") continue;
+    if (b.away || b.mode === "dead") continue;
     const q = position(b, w.island);
     const pos = (s.positions[b.i] ??= {});
     pos.x = b.mode === "bus" ? b.x + q.x - 1 : q.x;

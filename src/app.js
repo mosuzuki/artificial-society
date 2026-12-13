@@ -1,3 +1,5 @@
+import { setupOpen, openPanel, resetOpen } from "./open-ui.js";
+import { population } from "./model/population.js";
 import { setupHealth, healthPanel, resetHealth } from "./health-ui.js";
 import {
   setup,
@@ -11,7 +13,8 @@ import { laboratory } from "./lab.js";
 import { Simulation, stepMinutes } from "./model/engine.js";
 import { snapshot, activityCounts } from "./statistics.js";
 import { $, esc, panel } from "./panels.js";
-let model = new Simulation(),
+let lastStop = -1;
+let model = new Simulation({ air: {} }),
   selected = 0,
   tab = "island",
   paused = false,
@@ -82,7 +85,9 @@ $("fast").onclick = () => {
 };
 function replace(world) {
   model = world;
+  resetOpen(world);
   clearAnalysis();
+  lastStop = -1;
   resetHealth(world);
   updated = -Infinity;
   $("resident").max = world.agents.length;
@@ -126,9 +131,11 @@ function update() {
   $("worldName").textContent =
     (model.meta?.id ?? "Original") + " · Tick " + model.tick;
   $("stats").innerHTML = Object.entries({
-    population: model.epidemic
-      ? model.agents.filter((a) => a.mode !== "dead").length
-      : model.agents.length,
+    population: model.air
+      ? population(model).present
+      : model.epidemic
+        ? model.agents.filter((a) => a.mode !== "dead").length
+        : model.agents.length,
     ...activityCounts(model.agents),
     "Site pairs": model.pairs,
   })
@@ -142,6 +149,8 @@ function update() {
     )
     .join("");
   if (tab === "ai") showControl(model);
+  $("resident").max = model.agents.length;
+  openPanel(tab, model);
   healthPanel(tab, model, fast);
   islandPanel(tab, model, model.agents[selected]);
   panel(tab, model.agents[selected], model, resident);
@@ -154,14 +163,23 @@ function frame(now) {
       const end = performance.now() + 10;
       do {
         model.step();
-      } while (performance.now() < end);
+      } while (performance.now() < end && model.tick !== model.untilTick);
     } else {
       acc += dt * Number($("speed").value) * 3;
       while (acc >= stepMinutes) {
         model.step();
         acc -= stepMinutes;
+        if (model.tick === model.untilTick) break;
       }
     }
+  }
+  if (
+    !paused &&
+    model.tick === model.untilTick &&
+    model.untilTick !== lastStop
+  ) {
+    lastStop = model.tick;
+    $("pause").click();
   }
   if (!fast && render)
     render(model, selected, follow, {
@@ -212,6 +230,21 @@ setupHealth(
     updated = -Infinity;
   },
 );
+setupOpen(
+  () => model,
+  (w) => {
+    replace(w);
+    if (paused) $("pause").click();
+    activate("health");
+  },
+  download,
+  () => (updated = -Infinity),
+);
+$("openSetup").onclick = () => activate("setup");
+$("zoom6").onclick = () => {
+  if (follow) $("follow").click();
+  render?.airport();
+};
 activate("island");
 setup(
   () => model,

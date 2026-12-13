@@ -19,7 +19,7 @@
         </svg>
         <div>
           <h1>Artificial Society Laboratory</h1>
-          <small>MODEL 0.5 · ISLAND WORLD</small>
+          <small>MODEL 0.6 · OPEN ISLAND</small>
         </div>
       </div>
       <div class="row">
@@ -54,19 +54,21 @@
         <div id="stats"></div>
       </section>
       <aside>
-        <nav>
-          <button data-tab="island" class="on">Island</button
-          ><button data-tab="mobility">Mobility</button
+        <nav class="primaryNav">
+          <button data-tab="island" class="on">World</button
+          ><button data-tab="setup">Settings</button
+          ><button data-tab="health">Health</button
+          ><button data-tab="scenarios">Compare</button
+          ><button data-tab="methods">Data</button>
+        </nav>
+        <nav class="researchNav">
+          <button data-tab="mobility">Mobility</button
           ><button data-tab="contacts">Contacts</button
           ><button data-tab="analytics">Analytics</button
-          ><button data-tab="health">Health</button>
-        </nav>
-        <nav>
-          <button data-tab="person">Agent</button
+          ><button data-tab="person">Agent</button
           ><button data-tab="monitor">Cognition</button
-          ><button data-tab="social">Network</button>
-          <button data-tab="lab">Lab</button>
-          <button data-tab="ai">AI</button>
+          ><button data-tab="social">Network</button
+          ><button data-tab="lab">Lab</button><button data-tab="ai">AI</button>
         </nav>
         <div class="scroll">
           <div id="agentBar" class="row">
@@ -83,6 +85,160 @@
             ><button id="next" aria-label="Next resident">›</button
             ><button id="follow">Follow</button>
           </div>
+          <section id="setup" hidden>
+            <h2>Simulation settings</h2>
+            <p class="note">
+              Start a new island with the settings below. Save the current world
+              in Lab first if you need it later.
+            </p>
+            <form id="basic">
+              <label
+                >Residents<input
+                  id="population6"
+                  type="number"
+                  min="1"
+                  max="3000"
+                  required
+                  value="1000"
+              /></label>
+              <label
+                >Random seed<input
+                  type="number"
+                  id="seed6"
+                  min="0"
+                  max="4294967295"
+                  required
+                  value="42"
+              /></label>
+              <label
+                >Flights / day<input
+                  type="number"
+                  id="flights6"
+                  min="0"
+                  max="8"
+                  required
+                  value="3"
+              /></label>
+              <label
+                >Seats / flight<input
+                  type="number"
+                  id="seats6"
+                  min="1"
+                  max="48"
+                  required
+                  value="12"
+              /></label>
+              <label
+                >Fictional disease<select id="preset6">
+                  <option value="mild">Mild</option>
+                  <option selected value="standard">Standard</option>
+                  <option value="severe">Severe</option>
+                </select></label
+              >
+              <label
+                >Initial exposures<input
+                  id="initial6"
+                  type="number"
+                  min="0"
+                  max="3000"
+                  required
+                  value="10"
+              /></label>
+              <label
+                >Outside scenario<select id="external6">
+                  <option value="none">None</option>
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select></label
+              >
+              <label
+                >Duration · hours<input
+                  id="hours6"
+                  type="number"
+                  min="1"
+                  max="336"
+                  required
+                  value="48"
+              /></label>
+            </form>
+            <details id="advanced6">
+              <summary>Advanced disease assumptions</summary>
+              <p class="note">
+                Fictional model only. Not estimates for any real disease.
+                Outside arrival scenarios use 0%, 2%, 8% and 20% respectively.
+              </p>
+              <form id="parameters6"></form>
+            </details>
+            <h3>Interventions</h3>
+            <p class="note">
+              Day 1 begins at 06:00. Subsequent days begin at midnight.
+              Vaccination is a single campaign.
+            </p>
+            <div id="policies6"></div>
+            <div class="row actions6">
+              <button class="primary" id="launch6">Start new run</button
+              ><button id="apply6">Apply policies now</button>
+            </div>
+            <p class="note">
+              Apply policies now changes only the three interventions in the
+              current open world. Past start days apply now. No recall of a
+              completed vaccination campaign.
+            </p>
+            <p id="message6" role="status"></p>
+            <div id="status6"></div>
+          </section>
+          <section id="scenarios" hidden>
+            <h2>Experiment comparison</h2>
+            <p class="note">
+              Five branches from the same initial island per repeat. Uses the
+              next run in Settings, including edited disease values. Policy
+              controls below apply only to this comparison.
+            </p>
+            <div id="spec6"></div>
+            <div id="arms6"></div>
+            <div class="row actions6">
+              <label
+                >Repeats
+                <input
+                  id="repeats6"
+                  type="number"
+                  min="1"
+                  max="10"
+                  value="1"
+                  required /></label
+              ><button class="primary" id="compare6">Run five arms</button
+              ><button id="stop6" disabled>Cancel</button>
+            </div>
+            <p id="compareStatus" role="status"></p>
+            <div id="comparison6"></div>
+            <div class="row" id="comparisonFiles" hidden>
+              <button id="compCSV">Runs CSV</button
+              ><button id="compJSON">Full JSON</button>
+            </div>
+          </section>
+          <section id="methods" hidden>
+            <h2>Data &amp; methods</h2>
+            <h3>Current island</h3>
+            <div class="row">
+              <select id="data6" aria-label="Open population table"></select
+              ><button id="saveCSV">CSV</button
+              ><button id="saveJSON">JSON</button>
+            </div>
+            <p class="note" id="dataNotice">
+              Experiment includes conditions and daily results. Use Health for
+              individual disease records, Analytics for contact events and Lab
+              for checkpoints.
+            </p>
+            <div id="social6"></div>
+            <h3>Definitions &amp; validation</h3>
+            <div id="links6"></div>
+            <p class="note">
+              Synthetic island. Offshore time is paused for travellers. No
+              off-island disease course, births, treatment effects or economic
+              valuation. No external calibration.
+            </p>
+          </section>
           <section id="health" hidden>
             <h2>Population health</h2>
             <p class="note">
@@ -160,8 +316,13 @@
             </div>
           </section>
           <section id="island">
+            <div id="port6"></div>
+            <div class="row actions6">
+              <button class="primary" id="openSetup">Set up simulation</button
+              ><button id="zoom6">View airport</button>
+            </div>
             <div id="islandLive"></div>
-            <h3>New closed population</h3>
+            <h3>Custom closed island · no flights</h3>
             <form id="geography"></form>
             <p class="note">
               Density = population / land area. Set density to calculate area.
@@ -481,7 +642,7 @@
                   min="0"
                   max="4294967295"
                   required /></label
-              ><button id="reset">Reset</button
+              ><button id="reset">Reset closed island</button
               ><button id="export">Snapshot JSON</button>
             </div>
           </section>

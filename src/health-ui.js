@@ -1,3 +1,4 @@
+import { days } from "./model/population.js";
 import { $, esc, pair } from "./panels.js";
 import { snapshot } from "./statistics.js";
 import { introduce, profile } from "./model/disease.js";
@@ -5,7 +6,7 @@ import { daily, summary } from "./model/surveillance.js";
 import { tables, healthTable, repetitionCSV } from "./health-research.js";
 import { tableCSV } from "./data.js";
 import { colors } from "./health-colors.js";
-const names = {
+export const names = {
   latent: "Time to infectiousness",
   incubation: "Time to symptoms",
   infectious: "Infectious duration",
@@ -46,7 +47,7 @@ const key = [
 ];
 const fmt = (n) =>
   n == null ? "—" : Number(n.toFixed(2)).toLocaleString("en-US");
-function chart(title, rows, items) {
+function chart(title, rows, items, marks = []) {
   const timed = rows[0].minute != null;
   const stamp = (r) =>
     timed
@@ -86,6 +87,32 @@ function chart(title, rows, items) {
     label(29, 99, 0);
   for (const i of new Set([0, rows.length - 1]))
     svg += label(x(i), 113, stamp(rows[i]), "middle");
+  const start = timed ? rows[0].minute : (rows[0].day - 1) * 1440,
+    last = timed ? rows.at(-1).minute : rows.at(-1).day * 1440;
+  for (const e of marks) {
+    if (e.minute < start || e.minute > last) continue;
+    const pos = timed
+      ? rows.length === 1
+        ? 180
+        : 34 + (270 * (e.minute - start)) / Math.max(0.5, last - start)
+      : x(Math.floor(e.minute / 1440) + 1 - rows[0].day);
+    svg +=
+      '<path d="M' +
+      pos +
+      ' 10V97" stroke="#e1e9ee" stroke-dasharray="3 3"><title>' +
+      esc(
+        e.name +
+          " " +
+          e.type +
+          " D" +
+          (1 + Math.floor(e.minute / 1440)) +
+          " " +
+          String(Math.floor((e.minute % 1440) / 60)).padStart(2, "0") +
+          ":" +
+          String(Math.floor(e.minute % 60)).padStart(2, "0"),
+      ) +
+      "</title></path>";
+  }
   for (const [k, , color] of items) {
     const points = rows
       .map((r, i) => (r[k] == null ? null : [x(i), y(r[k]), r]))
@@ -369,29 +396,88 @@ export function healthPanel(tab, w, fast) {
     p = d.profile;
   const timeline = d.timeline.slice(-48).filter((r) => r.minute < w.minute);
   timeline.push({ ...x, minute: w.minute });
+  const marks =
+    w.air?.log.filter((e) => ["start", "stop"].includes(e.type)) ?? [];
+  const plot = (title, values, items) => chart(title, values, items, marks);
   const top =
-    cards([
-      ["Living", x.alive],
-      ["Infected now", x.current],
-      ["Deaths", x.dead],
-      ["Ever infected", x.ever],
-      ["Recovered now", x.R],
-      ["Reported", x.reports],
-    ]) +
+    cards(
+      w.air
+        ? [
+            ["On island", x.present],
+            ["New today", last.newInfections],
+            ["Infected now", x.current],
+            ["Ever infected", x.ever],
+            ["Severe now", x.severe],
+            ["Deaths", x.dead],
+            ["Immune %", x.immuneShare == null ? null : x.immuneShare * 100],
+            ["Vaccinated %", x.coverage == null ? null : x.coverage * 100],
+            ["Reported", x.reports],
+          ]
+        : [
+            ["Living", x.alive],
+            ["Infected now", x.current],
+            ["Deaths", x.dead],
+            ["Ever infected", x.ever],
+            ["Recovered now", x.R],
+            ["Reported", x.reports],
+          ],
+    ) +
     '<p class="note">Day ' +
     last.day +
     " · tick " +
     w.tick +
     " · " +
-    (x.ended ? "Outbreak ended" : "Active") +
+    (x.current ? "Active" : x.ended ? "No active cases" : "No cases yet") +
     " · latest day partial</p>" +
-    chart("Current burden · hourly and now", timeline, [
+    (marks.length
+      ? '<p class="note">Dashed lines · ' +
+        marks
+          .map((e) =>
+            esc(
+              e.name +
+                " " +
+                e.type +
+                " D" +
+                (1 + Math.floor(e.minute / 1440)) +
+                " " +
+                String(Math.floor((e.minute % 1440) / 60)).padStart(2, "0") +
+                ":" +
+                String(Math.floor(e.minute % 60)).padStart(2, "0"),
+            ),
+          )
+          .join(" · ") +
+        "</p>"
+      : "") +
+    plot("Current burden · hourly and now", timeline, [
       ["E", "Exposed", palette.E],
       ["I", "Infectious", palette.I],
       ["symptomatic", "Symptoms", "#dcadff"],
     ]) +
-    chart("New events per day · truth and reports", rows, incidence) +
-    chart("Residents by state · end of day / now", rows, stocks);
+    plot("New events per day · truth and reports", rows, incidence) +
+    plot("On island by state · end of day / now", rows, stocks) +
+    (w.air
+      ? plot("Daily infections by origin", rows, [
+          ["initialCases", "Seeded", "#b49af9"],
+          ["external", "External", "#ffc05b"],
+          ["local", "Local", "#5bdecf"],
+        ]) +
+        plot("Daily passenger flows", days(w), [
+          ["arrivals", "Arrivals", "#7ac9ff"],
+          ["departures", "Departures", "#fdb979"],
+        ]) +
+        plot(
+          "Share of island population · %",
+          rows.map((r) => ({
+            ...r,
+            immunePct: r.immuneShare == null ? null : r.immuneShare * 100,
+            vaxPct: r.coverage == null ? null : r.coverage * 100,
+          })),
+          [
+            ["immunePct", "Post-infection", "#5bdecf"],
+            ["vaxPct", "Vaccinated", "#d7b4ff"],
+          ],
+        )
+      : "");
   if (fast) $("fastHealth").innerHTML = top;
   if (tab !== "health") return;
   $("dashboard").dataset.tick = w.tick;
@@ -401,42 +487,55 @@ export function healthPanel(tab, w, fast) {
     pair("Initial population", x.initial) +
     pair("New infections today", last.newInfections) +
     pair("Infection events · all", x.infections) +
-    pair("Cumulative incidence", fmt(x.attack * 100) + "%") +
+    pair(
+      w.air
+        ? "Ever infected / unique entrants & residents"
+        : "Cumulative incidence",
+      fmt(x.attack * 100) + "%",
+    ) +
     pair("Infectious now", x.I) +
     pair("Symptomatic now", x.symptomatic) +
     pair("Severe incl. critical / critical", x.severe + " / " + x.critical) +
     pair("Total recoveries", x.recoveries) +
     pair("Immune now", x.immune) +
     "<h3>Healthcare & surveillance</h3>" +
-    pair("Distinct visitors today", last.visitors) +
+    pair("Distinct clinic visitors today", last.visitors) +
     pair("Visits / tests today", last.visits + " / " + last.tests) +
     pair("Diagnoses / reports today", last.diagnoses + " / " + last.reports) +
     pair("Occupied beds / capacity", x.inpatients + " / " + p.beds) +
     pair("Deaths / reported · all", x.dead + " / " + x.reportedDeaths) +
-    chart("Hospital care", rows, [
+    plot("Hospital care", rows, [
       ["admissions", "Daily admissions", "#92bdff"],
       ["inpatients", "Occupancy", "#5bdecf"],
     ]) +
-    chart("Deaths", rows, [
+    plot("Deaths", rows, [
       ["deaths", "Daily", "#ffaf78"],
       ["dead", "Total", "#ccd7e0"],
       ["reportedDeaths", "Daily reports", "#5bdecf"],
     ]) +
-    chart(
-      "Immune share of living population",
-      rows.map((r) => ({
-        ...r,
-        percent: r.immuneShare == null ? null : r.immuneShare * 100,
-      })),
-      [["percent", "Percent", "#5bdecf"]],
-    ) +
+    (w.air
+      ? pair("Infected residents offshore", x.offshoreCases) +
+        pair("Vaccinated / unvaccinated", x.vaccinated + " / " + x.unvaccinated)
+      : plot(
+          "Immune share of living population",
+          rows.map((r) => ({
+            ...r,
+            percent: r.immuneShare == null ? null : r.immuneShare * 100,
+          })),
+          [["percent", "Percent", "#5bdecf"]],
+        )) +
     "<h3>Outbreak summary</h3>" +
-    pair("First day / peak day", x.startDay + " / " + x.peakDay) +
+    pair(
+      "First day / peak day",
+      (x.startDay ?? "—") + " / " + (x.peakDay ?? "—"),
+    ) +
     pair("Peak new infections", x.peak) +
     pair(
       "Latest wave · hours",
-      fmt(x.duration / 60) + (x.ended ? "" : " so far"),
+      x.duration == null
+        ? "—"
+        : fmt(x.duration / 60) + (x.ended ? "" : " so far"),
     ) +
     pair("Waves", x.waves.length) +
-    '<p class="note">Introductions count toward incidence. No exposed or infectious residents marks the end of a wave. Reports may arrive later.</p>';
+    '<p class="note">Introductions count toward incidence. A wave ends when no E or I remains on the island. Reports may arrive later.</p>';
 }

@@ -41,7 +41,7 @@ async function unpack(file) {
       ? new Response(file.stream().pipeThrough(new DecompressionStream("gzip")))
       : file;
   const s = JSON.parse(await raw.text());
-  if (s.population > 3000 || s.legacy || !s.island)
+  if ((s.air?.initial ?? s.population) > 3000 || s.legacy || !s.island)
     throw Error("Viewer requires an island with up to 3,000 residents");
   return s;
 }

@@ -1,10 +1,12 @@
+import { population } from "./model/population.js";
+import { controls, validatePolicies } from "./model/interventions.js";
 import { checkDisease } from "./model/disease.js";
 import { places, types } from "./model/space.js";
 import { randomStream } from "./model/random.js";
 import { Simulation, stepMinutes } from "./model/engine.js";
 import { activityCounts } from "./observation.js";
 export { activityCounts };
-export const version = "0.5.0";
+export const version = "0.6.0";
 export function snapshot(w, id = w.meta.id + "-" + w.seed + "-" + w.tick) {
   const { agents, random, pairs, ...world } = w;
   return structuredClone({
@@ -34,6 +36,7 @@ export function restore(input) {
     typeof input === "string" ? JSON.parse(input) : structuredClone(input);
   check(
     (s?.modelVersion === version ||
+      s?.modelVersion === "0.5.0" ||
       s?.modelVersion === "0.4.0" ||
       (s?.modelVersion === "0.3.0" && !s.island)) &&
       s.stepMinutes === stepMinutes &&
@@ -71,6 +74,8 @@ export function restore(input) {
     "transit",
     "contacts",
     "epidemic",
+    "air",
+    "untilTick",
   ])
     if (Object.hasOwn(s, k)) w[k] = s[k];
   w.random = randomStream(s.rng);
@@ -85,9 +90,9 @@ export function restore(input) {
       a.i === i &&
         Number.isFinite(a.x) &&
         Number.isFinite(a.z) &&
-        Math.abs(a.x) <= limit &&
+        Math.abs(a.x) <= (a.away ? limit * 2 : limit) &&
         Math.abs(a.z) <= limit &&
-        a.y === 0 &&
+        (a.away ? Number.isFinite(a.y) : a.y === 0) &&
         Number.isFinite(a.next) &&
         a.speed > 0 &&
         a.speed <= (w.island ? 65 : 1.4),
@@ -124,5 +129,40 @@ export function restore(input) {
     };
   });
   checkDisease(w);
+  if (w.air) {
+    const s = w.air,
+      p = s.aircraft;
+    validatePolicies(s.policy);
+    check(
+      w.island?.airport &&
+        uint(s.initial) &&
+        s.initial > 0 &&
+        s.initial <= w.agents.length &&
+        uint(s.rng) &&
+        uint(s.mobilitySeed) &&
+        Array.isArray(s.daily) &&
+        s.daily.length > 0 &&
+        controls.every(
+          (k) =>
+            s.policy[k] && (!s.active[k] || s.log[s.active[k] - 1]?.name === k),
+        ) &&
+        [p.x, p.y, p.z].every(Number.isFinite) &&
+        p.capacity === s.config.seats &&
+        p.passengers.length <= p.capacity &&
+        new Set(p.passengers).size === p.passengers.length &&
+        p.passengers.every(
+          (i) => uint(i) && w.agents[i]?.mode === "air" && w.agents[i].away,
+        ) &&
+        w.agents.every(
+          (a) =>
+            a.travel?.role === (a.i < s.initial ? "resident" : "visitor") &&
+            !!a.away === ["air", "offshore"].includes(a.mode),
+        ) &&
+        s.arrivals === s.movements.filter((m) => m.type === "arrival").length &&
+        s.departures ===
+          s.movements.filter((m) => m.type === "departure").length &&
+        population(w).balance === 0,
+    );
+  } else check(!w.island?.airport && !w.agents.some((a) => a.away));
   return w;
 }

@@ -75,6 +75,14 @@ export function elevation(g, x, z) {
   const r = Math.hypot(x, z) / g.radius,
     t = Math.atan2(z, x);
   if (r >= coast(t)) return -2;
+  if (
+    g.airport &&
+    x / g.scale >= -786 &&
+    x / g.scale <= -146 &&
+    z / g.scale >= -518 &&
+    z / g.scale <= -148
+  )
+    return 0;
   const outside = Math.min(Math.abs(x), Math.abs(z)) / g.radius;
   return (
     (Math.max(0, Math.min(1, (outside - 0.17) * 9, (coast(t) - r) * 10)) *
@@ -405,7 +413,7 @@ export function path(g, start, end, mode = "walk") {
   const { dist, parent } = paths.get(key);
   if (!Number.isFinite(dist[end])) throw Error("No route");
   const steps = [];
-  for (let i = end; i !== start;) {
+  for (let i = end; i !== start; ) {
     const [prev, e] = parent[i],
       v = g.nodes[i];
     steps.push([v.x, v.z, e]);

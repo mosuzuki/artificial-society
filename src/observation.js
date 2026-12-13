@@ -4,13 +4,15 @@ import { communities } from "./model/social.js";
 export function activityCounts(agents) {
   const counts = { home: 0, work: 0, shop: 0, park: 0, moving: 0 };
   for (const a of agents)
-    if (a.mode !== "dead") counts[a.route.length ? "moving" : a.act]++;
+    if (!a.away && a.mode !== "dead")
+      counts[a.route.length ? "moving" : a.act]++;
   return counts;
 }
 export function metrics(w) {
-  const alive = w.epidemic
-    ? w.agents.filter((a) => a.mode !== "dead")
-    : w.agents;
+  const alive =
+    w.air || w.epidemic
+      ? w.agents.filter((a) => !a.away && a.mode !== "dead")
+      : w.agents;
   const n = alive.length;
   let health = 0,
     resources = 0,
@@ -88,7 +90,7 @@ export function record(w) {
   };
   if (!aggregate)
     frame.trajectories = w.agents
-      .filter((a) => a.mode !== "dead")
+      .filter((a) => !a.away && a.mode !== "dead")
       .map((a) => [
         a.i,
         a.x,
@@ -113,7 +115,7 @@ export function observe(w, stride = 10) {
     i += stride
   ) {
     const a = w.agents[i];
-    if (a.mode === "dead") continue;
+    if (a.away || a.mode === "dead") continue;
     sample.push({
       id: i,
       activity: a.route.length ? "moving" : a.act,
