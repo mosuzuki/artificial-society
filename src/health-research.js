@@ -142,7 +142,16 @@ export function healthTable(w, table) {
         for (const e of h.history)
           if (categories[table].includes(e.type)) rows.push({ id, ...e });
     }
-  return structuredClone({ meta, table, rows });
+  const columns =
+    table === "notifications"
+      ? ["id", "episode", "type", "origin", "minute"]
+      : ["id", "episode", "type", "minute"];
+  return structuredClone({
+    meta,
+    table,
+    rows,
+    ...(rows.length ? {} : { columns }),
+  });
 }
 function quantiles(values) {
   const x = values.toSorted((a, b) => a - b);
@@ -221,14 +230,18 @@ export function replicate(
 export function repetitionCSV(r) {
   return {
     meta: {
-      ...r.results[0].start,
+      modelVersion: r.results[0].start.modelVersion,
+      worldSeed: r.worldSeed,
+      profile: r.results[0].start.profile,
+      tick: r.results[0].start.tick,
+      minute: r.results[0].start.minute,
       checkpoint: r.checkpoint,
       steps: r.steps,
       runs: r.runs,
     },
     rows: r.results.map(({ start, ...rest }) => ({
       id: start.experiment,
-      seed: start.diseaseSeed,
+      diseaseSeed: start.diseaseSeed,
       ...rest,
     })),
   };

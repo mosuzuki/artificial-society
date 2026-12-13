@@ -242,9 +242,11 @@ export function research(w, table, options = {}) {
   }
   return { meta, table, rows };
 }
-export function tableCSV({ meta, rows }) {
+export function tableCSV({ meta, rows, columns = [] }) {
   const keys = Object.keys(meta),
-    cols = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
+    cols = rows.length
+      ? Array.from(new Set(rows.flatMap((r) => Object.keys(r))))
+      : columns;
   const cell = (v) => quote(typeof v === "object" ? JSON.stringify(v) : v);
   const prefix = Object.values(meta).map(cell).join(",") + ",";
   return [

@@ -228,7 +228,7 @@ export function resident(w, a) {
     pair("Home district", w.island.zones[a.district].name) +
     pair("Household", a.household) +
     pair("Role", a.occupation) +
-    pair("Current location", loc) +
+    pair("Current location", a.mode === "dead" ? "Deceased" : loc) +
     pair("Mode", a.mode) +
     pair("Today · near partners", people.size) +
     pair("Today · pair-minutes", fmt(minutes)) +

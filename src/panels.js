@@ -44,7 +44,42 @@ function person(a, w, resident) {
   return (
     "<h2>Agent inspector</h2>" +
     pair("Resident", a.i + 1) +
-    pair(a.route.length ? "Travelling to" : "At", a.act + " · " + a.goal.id) +
+    (a.disease
+      ? "<h3>Health · researcher</h3>" +
+        pair(
+          "Vital / last infection state",
+          a.disease.vital + " · " + a.disease.infection,
+        ) +
+        pair("Clinical state", a.disease.clinical) +
+        pair("Immunity", num(a.disease.immunity)) +
+        pair("Inpatient", a.disease.admitted ? "Yes" : "No") +
+        pair(
+          "Episodes / death minute",
+          a.disease.episodes.length + " / " + (a.disease.death ?? "—"),
+        ) +
+        "<h3>Resident knowledge</h3>" +
+        pair(
+          "Felt symptoms / test",
+          a.disease.clinical + " / " + a.disease.test,
+        ) +
+        details("Health history · researcher", a.disease.history) +
+        details("Infection episodes", a.disease.episodes) +
+        details(
+          "Health and decisions",
+          a.traces
+            .filter((t) => t.state.perception.healthSignals)
+            .map((t) => ({
+              minute: t.minute,
+              signals: t.state.perception.healthSignals,
+              selected: t.selected,
+              effects: t.rows.map((r) => [r.target, r.components.illness ?? 0]),
+            })),
+        )
+      : "") +
+    pair(
+      a.mode === "dead" ? "Last goal" : a.route.length ? "Travelling to" : "At",
+      a.act + " · " + a.goal.id,
+    ) +
     pair("Home / work", a.home.id + " / " + a.work.id) +
     pair("Position", [a.x, a.y, a.z].map(num).join(", ")) +
     resident(w, a) +

@@ -532,3 +532,113 @@ th:first-child {
     transform: translate(-50%, -80%);
   }
 }
+.healthrow {
+  margin: 12px 0;
+}
+#entry {
+  align-items: end;
+}
+#profileBox summary {
+  cursor: pointer;
+  color: var(--mint);
+}
+#healthNotice,
+#repNotice {
+  color: var(--mint);
+  margin: 8px 0;
+  font-size: 13px;
+}
+#dashboard h3 {
+  margin-top: 19px;
+}
+#healthKey {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  background: #122531ee;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12px;
+  max-width: 92%;
+}
+#healthKey:not([hidden]) ~ #tip,
+.fast .maptag,
+.fast .maptools,
+.fast #tip,
+.fast #healthKey {
+  display: none;
+}
+#fastHealth {
+  position: absolute;
+  inset: 60px 0 0;
+  padding: 0 6%;
+  overflow: auto;
+}
+.chart {
+  margin: 14px 0;
+  background: #101f2b;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.chart figcaption {
+  color: #ddecf2;
+  font-size: 13px;
+  font-weight: 600;
+}
+.series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 13px;
+  font-size: 12px;
+  color: #dce9f0;
+}
+.series i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.healthmetrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.healthmetrics div {
+  background: #203846;
+  padding: 10px 9px;
+  border-radius: 7px;
+}
+.healthmetrics b {
+  display: block;
+  font-size: 22px;
+  line-height: 1.25;
+}
+#fastHealth .chart {
+  max-width: 760px;
+}
+#healthTable {
+  flex: 1;
+}
+@media (max-width: 520px) {
+  nav button {
+    font-size: 11px;
+  }
+  #healthKey {
+    padding: 5px;
+    left: 6px;
+    bottom: 6px;
+  }
+  .series {
+    font-size: 11px;
+    gap: 4px 7px;
+  }
+}

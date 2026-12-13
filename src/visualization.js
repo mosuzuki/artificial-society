@@ -1,6 +1,7 @@
 import * as T from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 import { coast, elevation } from "./model/island.js";
 import { randomStream } from "./model/random.js";
+import { statusColor } from "./health-colors.js";
 const palette = {
   house: 0xf5d3a8,
   apartment: 0xf2e6cd,
@@ -390,6 +391,10 @@ export function createView(view, onSelect) {
     const { cut, mobility, contact, focus, context, type, heat } = options;
     art.walls.visible = art.roofs.visible = !cut;
     for (const b of agents) {
+      if (b.mode === "dead") {
+        instance(mesh, b.i, b.x, -100, b.z, 0, 0, 0, 0x9da7af);
+        continue;
+      }
       const h = cut || b.mode !== "stay" ? 1 : b.goal.height + 1;
       instance(
         mesh,
@@ -400,18 +405,21 @@ export function createView(view, onSelect) {
         scale,
         scale,
         scale,
-        b === a
-          ? 0xffea19
-          : b.mode === "bus"
-            ? 0xff971d
-            : b.mode === "wait"
-              ? 0xd45036
-              : b.mode === "walk"
-                ? 0xfefefb
-                : 0x2d4654,
+        options.health
+          ? statusColor(b)
+          : b === a
+            ? 0xffea19
+            : b.mode === "bus"
+              ? 0xff971d
+              : b.mode === "wait"
+                ? 0xd45036
+                : b.mode === "walk"
+                  ? 0xfefefb
+                  : 0x2d4654,
       );
     }
     dirty(mesh);
+    ring.visible = a.mode !== "dead";
     ring.position.set(a.x, scale * 3 + 1, a.z);
     ring.scale.setScalar(2.1 * scale);
     buses.count = Math.min(64, w.transit.buses.length);
@@ -512,6 +520,8 @@ export function createView(view, onSelect) {
       0.65 +
       Math.max(0, Math.sin((((minute % 1440) / 60 - 6) * Math.PI) / 12)) * 1.15;
     renderer.render(scene, camera);
+    renderer.domElement.dataset.tick = w.tick;
+    renderer.domElement.dataset.layer = options.health ? "health" : "activity";
     g.zones.forEach((zone, i) => {
       vec.set(zone.x, 15, zone.z).project(camera);
       const el = labels[i];
