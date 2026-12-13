@@ -1,3 +1,4 @@
+import { perceived } from "./care.js";
 import { alternatives, depart } from "./mobility.js";
 import { advice, suggestions } from "../ai.js";
 import { context } from "./learning.js";
@@ -60,7 +61,7 @@ export function evaluate(s) {
       (hour >= 17 && hour < 21 ? 16 : 0),
   };
   return s.actions.map(
-    ({ target, action, minutes, mobility, load, incentive }, i) => {
+    ({ target, action, minutes, mobility, load, incentive, clinic }, i) => {
       const b = s.beliefs[target],
         experience = s.knowledge[target]?.summary;
       const components = {
@@ -91,6 +92,20 @@ export function evaluate(s) {
             : 0,
         variation: s.noise[i],
       };
+      const signals = v.healthSignals;
+      if (signals && signals.symptoms !== "none") {
+        const severity = { mild: 1, moderate: 2, severe: 3, critical: 4 }[
+          signals.symptoms
+        ];
+        components.illness =
+          clinic && (signals.test === "unknown" || severity >= 3)
+            ? severity * (55 + 60 * p.caution)
+            : action === "home"
+              ? severity * 48
+              : action === "work"
+                ? -severity * 60
+                : -severity * 12;
+      }
       if (mobility)
         Object.assign(components, {
           service: incentive,
@@ -109,6 +124,7 @@ export function evaluate(s) {
 export function decide(a, w, peers) {
   const { minute, config: c, random } = w;
   const perception = perceive(a, minute, peers, w.environment[a.goal.id]);
+  if (a.disease) perception.healthSignals = perceived(a);
   const actions = w.island ? alternatives(w, a) : options(a),
     recalled = retrieve(a.memory, a.known, minute, c.memory);
   motivate(a, minute);

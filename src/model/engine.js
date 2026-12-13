@@ -1,3 +1,5 @@
+import { finishInterval } from "./surveillance.js";
+import { progress, contactReceiver } from "./disease.js";
 import { contactState, sampleContacts } from "./contact.js";
 import { geography, assign } from "./island.js";
 import { fleet, moveIsland } from "./mobility.js";
@@ -76,10 +78,12 @@ export class Simulation {
       return;
     }
 
+    if (this.epidemic) progress(this);
     const space = (a) =>
       this.island ? a.goal.id * 100000 + a.room : a.goal.id;
     const rooms = new Map();
     for (const a of this.agents) {
+      if (a.mode === "dead") continue;
       if (!a.route.length) {
         const key = space(a);
         if (!rooms.has(key)) rooms.set(key, []);
@@ -95,6 +99,12 @@ export class Simulation {
           : [...rooms.keys()].sort((x, y) => x - y).map((id) => rooms.get(id)),
       );
     for (const a of this.agents) {
+      if (
+        a.mode === "dead" ||
+        a.disease?.admitted ||
+        a.disease?.test === "pending"
+      )
+        continue;
       if (!a.route.length && a.next <= this.minute) {
         const peers = rooms.get(space(a));
         settle(a, this, peers.length);
@@ -104,8 +114,10 @@ export class Simulation {
     }
     if (this.island) {
       moveIsland(this, stepMinutes);
-      if (this.tick % this.contacts.c.every === 0) sampleContacts(this);
+      if (this.tick % this.contacts.c.every === 0)
+        sampleContacts(this, contactReceiver(this));
     }
+    if (this.epidemic) finishInterval(this);
     this.pairs = coPresence(this.agents);
     if (this.tick) record(this);
   }

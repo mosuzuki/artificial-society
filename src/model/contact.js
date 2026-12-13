@@ -278,7 +278,7 @@ export function clearSight(p, q, sites) {
   }
   return true;
 }
-export function sampleContacts(w) {
+export function sampleContacts(w, onNear = null) {
   const s = w.contacts,
     now = w.minute,
     c = s.c,
@@ -293,10 +293,16 @@ export function sampleContacts(w) {
   function pair(a, b, p, q, shared) {
     const d = Math.hypot(p.x - q.x, p.z - q.z);
     if (shared) sample(s, a, b, p, "shared", now, d, dt);
-    if (d <= size && (shared || size <= 5 || clearSight(p, q, w.island.places)))
+    if (
+      d <= size &&
+      (shared || size <= 5 || clearSight(p, q, w.island.places))
+    ) {
       sample(s, a, b, p, "near", now, d, dt);
+      onNear?.(a, b, dt);
+    }
   }
   for (const b of w.agents) {
+    if (b.mode === "dead") continue;
     const q = position(b, w.island);
     const pos = (s.positions[b.i] ??= {});
     pos.x = b.mode === "bus" ? b.x + q.x - 1 : q.x;
@@ -435,5 +441,15 @@ export function* windowEvents(s, from, to, type = "near", context = "all") {
       minutes -= Math.max(0, Math.min(v, end) - Math.max(u, start));
     if (minutes > 0)
       yield { e, minutes, count: Number(e.start >= from && e.start < to) };
+  }
+}
+export function endContacts(s, id) {
+  for (const k in s.active) {
+    const e = s.active[k];
+    if (e.a === id || e.b === id) {
+      if (e.type === "near" && e.end === s.sampled && e.duration >= s.c.minimum)
+        s.near--;
+      close(s, k, e);
+    }
   }
 }

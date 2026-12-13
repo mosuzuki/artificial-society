@@ -163,6 +163,7 @@ export function alternatives(w, a) {
             ? a.personality.sociability * 6
             : 0;
     options.push({
+      ...(a.disease ? { clinic: p.kind === "clinic" } : {}),
       target: id,
       action: types[p.type],
       minutes: mobility.minutes,
@@ -469,4 +470,37 @@ export function retime(w, changes) {
     w.transit.routes = next.routes;
     w.transit.buses = [...old, ...next.buses];
   }
+}
+
+// Release actual occupancy without completing or crediting an unfinished trip.
+export function retireResident(w, a) {
+  if (a.mode === "stay" || a.mode === "enter") a.goal.occupancy--;
+  if (a.mode === "bus") {
+    const bus = w.transit.buses.find((b) => b.id === a.trip.vehicle);
+    bus.passengers = bus.passengers.filter((i) => i !== a.i);
+    bus.occupancy = bus.passengers.length;
+  }
+  if (a.trip) {
+    const t = {
+      ...a.trip,
+      end: w.minute,
+      duration: w.minute - a.trip.start,
+      success: false,
+      interrupted: "death",
+      mode: a.trip.vehicle == null ? "walk" : "bus",
+    };
+    keep(w, w.transit.trips, t);
+    append(a.transport.history, t, 96);
+  }
+  Object.assign(a, {
+    mode: "dead",
+    seat: null,
+    room: null,
+    trip: null,
+    route: [],
+    intention: null,
+    pending: null,
+    plan: [],
+    sleeping: false,
+  });
 }

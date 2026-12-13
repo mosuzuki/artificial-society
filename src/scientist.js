@@ -1,3 +1,5 @@
+import { healthTable, replicate } from "./health-research.js";
+import { surveillance, summary, daily } from "./model/surveillance.js";
 import { fork, intervene, result, difference } from "./experiment.js";
 import { snapshot } from "./statistics.js";
 import { observe, evaluateEstimate } from "./observation.js";
@@ -36,6 +38,54 @@ export function scientist(world, { truth = false } = {}) {
     } = structuredClone(command);
     const w = get(worlds, id);
     switch (op) {
+      case "surveillance":
+        return surveillance(w);
+      case "evaluateHealth": {
+        if (!truth || !w.epidemic) throw Error("Truth disabled");
+        const x = summary(w),
+          scores = {};
+        for (const [name, value] of Object.entries(estimate)) {
+          if (
+            ![
+              "ever",
+              "infections",
+              "dead",
+              "current",
+              "symptomatic",
+              "severe",
+              "immune",
+              "inpatients",
+            ].includes(name) ||
+            !Number.isFinite(value)
+          )
+            throw Error("Invalid health estimate");
+          scores[name] = {
+            estimate: value,
+            truth: x[name],
+            absoluteError: Math.abs(value - x[name]),
+          };
+        }
+        return scores;
+      }
+      case "burden":
+        if (!truth) throw Error("Truth disabled");
+        return { summary: summary(w), curve: daily(w) };
+      case "healthTable":
+        if (!truth) throw Error("Truth disabled");
+        return healthTable(w, command.table);
+      case "replicate":
+        if (
+          !truth ||
+          !w.epidemic ||
+          !Number.isInteger(command.runs) ||
+          command.runs > 10 ||
+          !Number.isInteger(steps) ||
+          steps > 10000
+        )
+          throw Error(
+            "Requires authorized health checkpoint and bounded repeats",
+          );
+        return replicate(snapshot(w), { runs: command.runs, steps });
       case "observe":
         return observe(w, stride);
       case "state":
@@ -64,10 +114,17 @@ export function scientist(world, { truth = false } = {}) {
         w.run(steps);
         return w.tick;
       case "results":
-        return result(w);
+        if (w.epidemic && !truth) return observe(w, stride);
+        return result(w, { health: truth });
       case "compare":
-        return difference(result(w), result(get(worlds, other)));
+        if (!truth && (w.epidemic || get(worlds, other).epidemic))
+          throw Error("Use surveillance for both worlds");
+        return difference(
+          result(w, { health: truth }),
+          result(get(worlds, other), { health: truth }),
+        );
       case "evaluate":
+        if (w.epidemic && !truth) throw Error("Truth disabled");
         return evaluateEstimate(w, estimate);
       case "export":
         if (!truth) throw Error("Research export disabled");
