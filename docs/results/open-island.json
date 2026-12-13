@@ -1,0 +1,35 @@
+{
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "frames": 35,
+    "seconds": 5.0883000000000465,
+    "heapBytes": 50923182,
+    "fps": 6.878525244187584,
+    "browser": "158.0.8127.0",
+    "viewport": {
+        "width": 1280,
+        "height": 800
+    },
+    "runs": [
+        {
+            "seed": 42,
+            "ticks": 720,
+            "population": 1000,
+            "ms": 4867.800000000047,
+            "heapBytes": 111674414
+        },
+        {
+            "seed": 43,
+            "ticks": 720,
+            "population": 1000,
+            "ms": 3922.6999999999534,
+            "heapBytes": 235975670
+        },
+        {
+            "seed": 44,
+            "ticks": 720,
+            "population": 1000,
+            "ms": 4142.09999999986,
+            "heapBytes": 80756290
+        }
+    ]
+}

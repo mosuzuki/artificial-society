@@ -1,4 +1,21 @@
-# 健康データ 0.5
+# 開放人口と介入 0.6
+
+Data から CSV または JSON を取得する。meta はモデル版、実験ID、シード、tick、minute、初期住民数、終了予定tick、航空条件、現在の介入と疾病条件。時刻は初日0時からのモデル分。CSV は meta_ 列を各行に付加し、配列やオブジェクトをJSONセルとする。Health の個票に島内滞在、旅行区分、接種フラグ、感染エピソードの origin を追加した。
+
+| 表 | 内容と単位 |
+|---|---|
+| flights | 便ごとに機体ID、予定時刻、定員、予定入島数、拒否ID、到着・予約・出発名簿、現在段階。actual は降機開始時に確定 |
+| arrivals / departures / movements | 入島、離島、または両方。個体ID、時刻、便ID、身分、感染状態、島外由来判定または実滞在分と帰島予定 |
+| population / social | 同じ日別結合表。現在人口と登録、訪問、島外、死亡、接種、人口残差、航空流量、実利用者、移動、就労、交流、近接指標。末日は途中値 |
+| policies / execution | 最新の3条件と時刻付きの条件変更・開始・停止。start の affected はその期間の実績累計 |
+| vaccinations | 接種時点、ID、感染予防効果の百分率、未設定の重症化予防効果 |
+| epidemic | 日別発生、状態、入院、死亡、報告、免疫、接種。newInfections は initialCases（手動追加含む）＋ external ＋ local |
+| experiment | 実験条件、親、実行ログ、導入ID、終了時点集計、日別疾病・社会活動 |
+| Compare の結果 | 1反復1群1行。seed、checkpoint、初期乱数・症例ID、介入、観察終点と集計。JSON の distribution に群別の最小・中央値・最大 |
+
+Lab の復元形式では air に航空機の現在座標・名簿・次便、全移動、乱数状態、介入、集計用集合を持つ。residents は過去の訪問者を含み、travel、away、vaccine を持つ。島内の人数は present を用いる。旧形式の閉鎖世界を読み込んでも空港は自動追加しない。
+
+## 共通の健康データ（0.5以降）
 
 Health → Research tables または src/health-research.js の healthTable(world, table) を使う。JSON は meta、table、rows。CSV はメタデータを meta_ 列、配列をJSONセルにする。モデル版、実験ID、世界シード、疾病シード、tick、初日0時からのモデル分、仮想疾病設定が付く。IDは内部で0始まり、画面の Resident は1始まり。まだ発生していない時点は null またはフィールドなし。
 

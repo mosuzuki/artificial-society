@@ -1,0 +1,3443 @@
+{
+  "version": "0.6.0",
+  "node": "v24.24.0",
+  "spec": {
+    "population": 1000,
+    "flights": 3,
+    "seats": 12,
+    "initial": 10,
+    "seed": 42,
+    "hours": 48,
+    "external": "medium",
+    "disease": {
+      "latent": 120,
+      "incubation": 180,
+      "infectious": 720,
+      "immuneMinutes": 4320,
+      "waning": true,
+      "chance": 0.001,
+      "symptoms": 0.68,
+      "moderate": 0.6,
+      "severe": 0.35,
+      "critical": 0.4,
+      "fatal": 0.35,
+      "beds": 12,
+      "testing": 0.9,
+      "detection": 0.85,
+      "turnaround": 5,
+      "report": 0.72,
+      "deathReport": 0.9,
+      "delay": 180
+    }
+  },
+  "points": [
+    {
+      "tick": 720,
+      "elapsed": 5787.787078,
+      "heap": 247840000,
+      "initial": 1000,
+      "alive": 1021,
+      "S": 1005,
+      "E": 4,
+      "I": 12,
+      "R": 0,
+      "dead": 0,
+      "symptomatic": 9,
+      "severe": 0,
+      "critical": 0,
+      "immune": 0,
+      "inpatients": 0,
+      "ever": 16,
+      "infections": 16,
+      "recoveries": 0,
+      "current": 16,
+      "present": 1021,
+      "registered": 1000,
+      "visitorsOnIsland": 24,
+      "absent": 3,
+      "offshoreCases": 0,
+      "vaccinated": 0,
+      "unvaccinated": 1021,
+      "coverage": 0,
+      "balance": 0,
+      "attack": 0.015625,
+      "immuneShare": 0
+    },
+    {
+      "tick": 1440,
+      "elapsed": 11476.35436,
+      "heap": 262371832,
+      "initial": 1000,
+      "alive": 1030,
+      "S": 1006,
+      "E": 5,
+      "I": 17,
+      "R": 2,
+      "dead": 0,
+      "symptomatic": 12,
+      "severe": 4,
+      "critical": 2,
+      "immune": 2,
+      "inpatients": 4,
+      "ever": 24,
+      "infections": 24,
+      "recoveries": 2,
+      "current": 22,
+      "present": 1030,
+      "registered": 1000,
+      "visitorsOnIsland": 36,
+      "absent": 6,
+      "offshoreCases": 0,
+      "vaccinated": 0,
+      "unvaccinated": 1030,
+      "coverage": 0,
+      "balance": 0,
+      "attack": 0.023166023166023165,
+      "immuneShare": 0.001941747572815534
+    },
+    {
+      "tick": 2160,
+      "elapsed": 14175.118884,
+      "heap": 422921744,
+      "initial": 1000,
+      "alive": 1025,
+      "S": 999,
+      "E": 0,
+      "I": 15,
+      "R": 11,
+      "dead": 2,
+      "symptomatic": 11,
+      "severe": 2,
+      "critical": 0,
+      "immune": 11,
+      "inpatients": 0,
+      "ever": 28,
+      "infections": 28,
+      "recoveries": 11,
+      "current": 15,
+      "present": 1025,
+      "registered": 998,
+      "visitorsOnIsland": 36,
+      "absent": 9,
+      "offshoreCases": 0,
+      "vaccinated": 0,
+      "unvaccinated": 1025,
+      "coverage": 0,
+      "balance": 0,
+      "attack": 0.02702702702702703,
+      "immuneShare": 0.010731707317073172
+    },
+    {
+      "tick": 2880,
+      "elapsed": 16071.229051999999,
+      "heap": 519106328,
+      "initial": 1000,
+      "alive": 1025,
+      "S": 997,
+      "E": 1,
+      "I": 9,
+      "R": 18,
+      "dead": 2,
+      "symptomatic": 8,
+      "severe": 0,
+      "critical": 0,
+      "immune": 18,
+      "inpatients": 0,
+      "ever": 30,
+      "infections": 30,
+      "recoveries": 18,
+      "current": 10,
+      "present": 1025,
+      "registered": 998,
+      "visitorsOnIsland": 36,
+      "absent": 9,
+      "offshoreCases": 0,
+      "vaccinated": 0,
+      "unvaccinated": 1025,
+      "coverage": 0,
+      "balance": 0,
+      "attack": 0.02895752895752896,
+      "immuneShare": 0.0175609756097561
+    },
+    {
+      "tick": 3600,
+      "elapsed": 21494.925612,
+      "heap": 307498016,
+      "initial": 1000,
+      "alive": 1037,
+      "S": 1006,
+      "E": 1,
+      "I": 6,
+      "R": 24,
+      "dead": 2,
+      "symptomatic": 4,
+      "severe": 2,
+      "critical": 0,
+      "immune": 24,
+      "inpatients": 2,
+      "ever": 33,
+      "infections": 33,
+      "recoveries": 24,
+      "current": 7,
+      "present": 1037,
+      "registered": 998,
+      "visitorsOnIsland": 42,
+      "absent": 3,
+      "offshoreCases": 0,
+      "vaccinated": 0,
+      "unvaccinated": 1037,
+      "coverage": 0,
+      "balance": 0,
+      "attack": 0.031309297912713474,
+      "immuneShare": 0.023143683702989394
+    },
+    {
+      "tick": 4320,
+      "elapsed": 29238.5242,
+      "heap": 505025592,
+      "initial": 1000,
+      "alive": 1037,
+      "S": 1004,
+      "E": 2,
+      "I": 4,
+      "R": 27,
+      "dead": 2,
+      "symptomatic": 1,
+      "severe": 0,
+      "critical": 0,
+      "immune": 27,
+      "inpatients": 0,
+      "ever": 35,
+      "infections": 35,
+      "recoveries": 27,
+      "current": 6,
+      "present": 1037,
+      "registered": 998,
+      "visitorsOnIsland": 40,
+      "absent": 1,
+      "offshoreCases": 0,
+      "vaccinated": 0,
+      "unvaccinated": 1037,
+      "coverage": 0,
+      "balance": 0,
+      "attack": 0.03292568203198495,
+      "immuneShare": 0.026036644165863067
+    },
+    {
+      "tick": 5040,
+      "elapsed": 32286.30427,
+      "heap": 643589592,
+      "initial": 1000,
+      "alive": 1025,
+      "S": 993,
+      "E": 0,
+      "I": 2,
+      "R": 30,
+      "dead": 2,
+      "symptomatic": 2,
+      "severe": 0,
+      "critical": 0,
+      "immune": 30,
+      "inpatients": 0,
+      "ever": 35,
+      "infections": 35,
+      "recoveries": 31,
+      "current": 2,
+      "present": 1025,
+      "registered": 998,
+      "visitorsOnIsland": 28,
+      "absent": 1,
+      "offshoreCases": 0,
+      "vaccinated": 0,
+      "unvaccinated": 1025,
+      "coverage": 0,
+      "balance": 0,
+      "attack": 0.03292568203198495,
+      "immuneShare": 0.02926829268292683
+    },
+    {
+      "tick": 5760,
+      "elapsed": 34564.982299,
+      "heap": 770797888,
+      "initial": 1000,
+      "alive": 1025,
+      "S": 993,
+      "E": 0,
+      "I": 0,
+      "R": 32,
+      "dead": 2,
+      "symptomatic": 0,
+      "severe": 0,
+      "critical": 0,
+      "immune": 32,
+      "inpatients": 0,
+      "ever": 35,
+      "infections": 35,
+      "recoveries": 33,
+      "current": 0,
+      "present": 1025,
+      "registered": 998,
+      "visitorsOnIsland": 28,
+      "absent": 1,
+      "offshoreCases": 0,
+      "vaccinated": 0,
+      "unvaccinated": 1025,
+      "coverage": 0,
+      "balance": 0,
+      "attack": 0.03292568203198495,
+      "immuneShare": 0.03121951219512195
+    }
+  ],
+  "result": {
+    "present": 1025,
+    "registered": 998,
+    "visitorsOnIsland": 28,
+    "absent": 1,
+    "dead": 2,
+    "offshoreCases": 0,
+    "vaccinated": 0,
+    "unvaccinated": 1025,
+    "coverage": 0,
+    "balance": 0,
+    "ever": 35,
+    "infections": 35,
+    "current": 0,
+    "peak": 23,
+    "activeHours": 46.275,
+    "waves": 1,
+    "planned": 72,
+    "denied": 0,
+    "doses": 0,
+    "decisionsFiltered": 0,
+    "day": null,
+    "people": 1063,
+    "outings": 1063,
+    "facilityUsers": 1063,
+    "busUsers": 983,
+    "airUsers": 73,
+    "distance": 8420927.650791671,
+    "workMinutes": 758230.5,
+    "socialMinutes": 368107,
+    "nearPairs": 43130,
+    "nearMinutes": 2629188,
+    "arrivals": 72,
+    "departures": 45,
+    "external": 4,
+    "local": 21,
+    "initialCases": 10,
+    "metresPerPerson": 7921.851035551901,
+    "partners": 81.14769520225776
+  },
+  "bytes": 107512651,
+  "resumed": true,
+  "study": {
+    "meta": {
+      "modelVersion": "0.6.0",
+      "experiment": "paired-island",
+      "steps": 4320,
+      "repeats": 3,
+      "spec": {
+        "population": 120,
+        "flights": 3,
+        "seats": 12,
+        "initial": 4,
+        "seed": 42,
+        "hours": 36,
+        "external": "medium",
+        "disease": {
+          "latent": 120,
+          "incubation": 180,
+          "infectious": 720,
+          "immuneMinutes": 4320,
+          "waning": true,
+          "chance": 0.001,
+          "symptoms": 0.68,
+          "moderate": 0.6,
+          "severe": 0.35,
+          "critical": 0.4,
+          "fatal": 0.35,
+          "beds": 12,
+          "testing": 0.9,
+          "detection": 0.85,
+          "turnaround": 5,
+          "report": 0.72,
+          "deathReport": 0.9,
+          "delay": 180
+        }
+      },
+      "arms": {
+        "A": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "B": {
+          "border": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "C": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "D": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": true,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "E": {
+          "border": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": true,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        }
+      },
+      "denominator": "Distinct persons present during each window. Near time in pair-minutes. Active hours sum all waves."
+    },
+    "rows": [
+      {
+        "arm": "A",
+        "replicate": 1,
+        "seed": 42,
+        "checkpoint": "Baseline-42",
+        "through": 2520,
+        "present": 159,
+        "registered": 120,
+        "visitorsOnIsland": 39,
+        "absent": 0,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 0,
+        "unvaccinated": 159,
+        "coverage": 0,
+        "balance": 0,
+        "ever": 9,
+        "infections": 9,
+        "current": 4,
+        "peak": 5,
+        "activeHours": 36,
+        "waves": 1,
+        "planned": 72,
+        "denied": 0,
+        "doses": 0,
+        "decisionsFiltered": 0,
+        "day": null,
+        "people": 183,
+        "outings": 183,
+        "facilityUsers": 183,
+        "busUsers": 177,
+        "airUsers": 72,
+        "distance": 833481.7339393789,
+        "workMinutes": 89693,
+        "socialMinutes": 34713,
+        "nearPairs": 1182,
+        "nearMinutes": 68117,
+        "arrivals": 72,
+        "departures": 33,
+        "external": 4,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4554.544994204256,
+        "partners": 12.918032786885245,
+        "policy": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          }
+        ],
+        "initialIds": [
+          29,
+          80,
+          98,
+          96
+        ],
+        "initialRng": 2012632547
+      },
+      {
+        "arm": "B",
+        "replicate": 1,
+        "seed": 42,
+        "checkpoint": "Baseline-42",
+        "through": 2520,
+        "present": 131,
+        "registered": 119,
+        "visitorsOnIsland": 19,
+        "absent": 7,
+        "dead": 1,
+        "offshoreCases": 0,
+        "vaccinated": 0,
+        "unvaccinated": 131,
+        "coverage": 0,
+        "balance": 0,
+        "ever": 9,
+        "infections": 9,
+        "current": 3,
+        "peak": 6,
+        "activeHours": 36,
+        "waves": 1,
+        "planned": 72,
+        "denied": 36,
+        "doses": 0,
+        "decisionsFiltered": 0,
+        "day": null,
+        "people": 148,
+        "outings": 148,
+        "facilityUsers": 148,
+        "busUsers": 142,
+        "airUsers": 43,
+        "distance": 666047.4043175293,
+        "workMinutes": 86614.5,
+        "socialMinutes": 31444,
+        "nearPairs": 775,
+        "nearMinutes": 56181,
+        "arrivals": 36,
+        "departures": 24,
+        "external": 4,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4500.320299442766,
+        "partners": 10.472972972972974,
+        "policy": {
+          "border": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 36
+          }
+        ],
+        "initialIds": [
+          29,
+          80,
+          98,
+          96
+        ],
+        "initialRng": 2012632547
+      },
+      {
+        "arm": "C",
+        "replicate": 1,
+        "seed": 42,
+        "checkpoint": "Baseline-42",
+        "through": 2520,
+        "present": 159,
+        "registered": 120,
+        "visitorsOnIsland": 39,
+        "absent": 0,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 0,
+        "unvaccinated": 159,
+        "coverage": 0,
+        "balance": 0,
+        "ever": 9,
+        "infections": 9,
+        "current": 4,
+        "peak": 5,
+        "activeHours": 36,
+        "waves": 1,
+        "planned": 72,
+        "denied": 0,
+        "doses": 0,
+        "decisionsFiltered": 2664,
+        "day": null,
+        "people": 183,
+        "outings": 183,
+        "facilityUsers": 183,
+        "busUsers": 172,
+        "airUsers": 72,
+        "distance": 891299.754625537,
+        "workMinutes": 88113.5,
+        "socialMinutes": 36266,
+        "nearPairs": 1195,
+        "nearMinutes": 67608,
+        "arrivals": 72,
+        "departures": 33,
+        "external": 4,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4870.490462434628,
+        "partners": 13.060109289617486,
+        "policy": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 180
+          }
+        ],
+        "initialIds": [
+          29,
+          80,
+          98,
+          96
+        ],
+        "initialRng": 2012632547
+      },
+      {
+        "arm": "D",
+        "replicate": 1,
+        "seed": 42,
+        "checkpoint": "Baseline-42",
+        "through": 2520,
+        "present": 159,
+        "registered": 120,
+        "visitorsOnIsland": 39,
+        "absent": 0,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 72,
+        "unvaccinated": 87,
+        "coverage": 0.4528301886792453,
+        "balance": 0,
+        "ever": 9,
+        "infections": 9,
+        "current": 4,
+        "peak": 5,
+        "activeHours": 36,
+        "waves": 1,
+        "planned": 72,
+        "denied": 0,
+        "doses": 72,
+        "decisionsFiltered": 0,
+        "day": null,
+        "people": 183,
+        "outings": 183,
+        "facilityUsers": 183,
+        "busUsers": 177,
+        "airUsers": 72,
+        "distance": 833481.7339393789,
+        "workMinutes": 89693,
+        "socialMinutes": 34713,
+        "nearPairs": 1182,
+        "nearMinutes": 68117,
+        "arrivals": 72,
+        "departures": 33,
+        "external": 4,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4554.544994204256,
+        "partners": 12.918032786885245,
+        "policy": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": true,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            },
+            "affected": 72,
+            "eligible": 120
+          }
+        ],
+        "initialIds": [
+          29,
+          80,
+          98,
+          96
+        ],
+        "initialRng": 2012632547
+      },
+      {
+        "arm": "E",
+        "replicate": 1,
+        "seed": 42,
+        "checkpoint": "Baseline-42",
+        "through": 2520,
+        "present": 132,
+        "registered": 120,
+        "visitorsOnIsland": 19,
+        "absent": 7,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 67,
+        "unvaccinated": 65,
+        "coverage": 0.5075757575757576,
+        "balance": 0,
+        "ever": 8,
+        "infections": 8,
+        "current": 2,
+        "peak": 6,
+        "activeHours": 36,
+        "waves": 1,
+        "planned": 72,
+        "denied": 36,
+        "doses": 72,
+        "decisionsFiltered": 2349,
+        "day": null,
+        "people": 148,
+        "outings": 148,
+        "facilityUsers": 148,
+        "busUsers": 136,
+        "airUsers": 43,
+        "distance": 733993.4694732035,
+        "workMinutes": 86884.5,
+        "socialMinutes": 29181,
+        "nearPairs": 848,
+        "nearMinutes": 54863,
+        "arrivals": 36,
+        "departures": 24,
+        "external": 4,
+        "local": 0,
+        "initialCases": 4,
+        "metresPerPerson": 4959.415334278402,
+        "partners": 11.45945945945946,
+        "policy": {
+          "border": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": true,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 36
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 148
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            },
+            "affected": 72,
+            "eligible": 120
+          }
+        ],
+        "initialIds": [
+          29,
+          80,
+          98,
+          96
+        ],
+        "initialRng": 2012632547
+      },
+      {
+        "arm": "A",
+        "replicate": 2,
+        "seed": 2654435803,
+        "checkpoint": "Baseline-2654435803",
+        "through": 2520,
+        "present": 158,
+        "registered": 119,
+        "visitorsOnIsland": 39,
+        "absent": 0,
+        "dead": 1,
+        "offshoreCases": 0,
+        "vaccinated": 0,
+        "unvaccinated": 158,
+        "coverage": 0,
+        "balance": 0,
+        "ever": 12,
+        "infections": 12,
+        "current": 2,
+        "peak": 10,
+        "activeHours": 25.016666666666666,
+        "waves": 2,
+        "planned": 72,
+        "denied": 0,
+        "doses": 0,
+        "decisionsFiltered": 0,
+        "day": null,
+        "people": 183,
+        "outings": 183,
+        "facilityUsers": 183,
+        "busUsers": 175,
+        "airUsers": 72,
+        "distance": 809875.2823561623,
+        "workMinutes": 86671.5,
+        "socialMinutes": 36362,
+        "nearPairs": 1180,
+        "nearMinutes": 68713,
+        "arrivals": 72,
+        "departures": 33,
+        "external": 7,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4425.547991017281,
+        "partners": 12.896174863387978,
+        "policy": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          }
+        ],
+        "initialIds": [
+          32,
+          106,
+          30,
+          44
+        ],
+        "initialRng": 801991304
+      },
+      {
+        "arm": "B",
+        "replicate": 2,
+        "seed": 2654435803,
+        "checkpoint": "Baseline-2654435803",
+        "through": 2520,
+        "present": 134,
+        "registered": 120,
+        "visitorsOnIsland": 24,
+        "absent": 10,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 0,
+        "unvaccinated": 134,
+        "coverage": 0,
+        "balance": 0,
+        "ever": 7,
+        "infections": 7,
+        "current": 1,
+        "peak": 6,
+        "activeHours": 26.633333333333333,
+        "waves": 2,
+        "planned": 72,
+        "denied": 29,
+        "doses": 0,
+        "decisionsFiltered": 0,
+        "day": null,
+        "people": 158,
+        "outings": 158,
+        "facilityUsers": 158,
+        "busUsers": 148,
+        "airUsers": 53,
+        "distance": 708272.3493508608,
+        "workMinutes": 84966,
+        "socialMinutes": 34730,
+        "nearPairs": 892,
+        "nearMinutes": 60907,
+        "arrivals": 43,
+        "departures": 29,
+        "external": 2,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4482.736388296587,
+        "partners": 11.291139240506329,
+        "policy": {
+          "border": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 27
+          }
+        ],
+        "initialIds": [
+          32,
+          106,
+          30,
+          44
+        ],
+        "initialRng": 801991304
+      },
+      {
+        "arm": "C",
+        "replicate": 2,
+        "seed": 2654435803,
+        "checkpoint": "Baseline-2654435803",
+        "through": 2520,
+        "present": 159,
+        "registered": 120,
+        "visitorsOnIsland": 39,
+        "absent": 0,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 0,
+        "unvaccinated": 159,
+        "coverage": 0,
+        "balance": 0,
+        "ever": 15,
+        "infections": 15,
+        "current": 3,
+        "peak": 10,
+        "activeHours": 36,
+        "waves": 1,
+        "planned": 72,
+        "denied": 0,
+        "doses": 0,
+        "decisionsFiltered": 2697,
+        "day": null,
+        "people": 183,
+        "outings": 183,
+        "facilityUsers": 183,
+        "busUsers": 176,
+        "airUsers": 72,
+        "distance": 882170.8477579441,
+        "workMinutes": 86229.5,
+        "socialMinutes": 36932,
+        "nearPairs": 1249,
+        "nearMinutes": 64611,
+        "arrivals": 72,
+        "departures": 33,
+        "external": 7,
+        "local": 4,
+        "initialCases": 4,
+        "metresPerPerson": 4820.605725453247,
+        "partners": 13.650273224043715,
+        "policy": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 177
+          }
+        ],
+        "initialIds": [
+          32,
+          106,
+          30,
+          44
+        ],
+        "initialRng": 801991304
+      },
+      {
+        "arm": "D",
+        "replicate": 2,
+        "seed": 2654435803,
+        "checkpoint": "Baseline-2654435803",
+        "through": 2520,
+        "present": 158,
+        "registered": 119,
+        "visitorsOnIsland": 39,
+        "absent": 0,
+        "dead": 1,
+        "offshoreCases": 0,
+        "vaccinated": 71,
+        "unvaccinated": 87,
+        "coverage": 0.44936708860759494,
+        "balance": 0,
+        "ever": 12,
+        "infections": 12,
+        "current": 2,
+        "peak": 10,
+        "activeHours": 25.016666666666666,
+        "waves": 2,
+        "planned": 72,
+        "denied": 0,
+        "doses": 72,
+        "decisionsFiltered": 0,
+        "day": null,
+        "people": 183,
+        "outings": 183,
+        "facilityUsers": 183,
+        "busUsers": 175,
+        "airUsers": 72,
+        "distance": 809875.2823561623,
+        "workMinutes": 86671.5,
+        "socialMinutes": 36362,
+        "nearPairs": 1180,
+        "nearMinutes": 68713,
+        "arrivals": 72,
+        "departures": 33,
+        "external": 7,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4425.547991017281,
+        "partners": 12.896174863387978,
+        "policy": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": true,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            },
+            "affected": 72,
+            "eligible": 120
+          }
+        ],
+        "initialIds": [
+          32,
+          106,
+          30,
+          44
+        ],
+        "initialRng": 801991304
+      },
+      {
+        "arm": "E",
+        "replicate": 2,
+        "seed": 2654435803,
+        "checkpoint": "Baseline-2654435803",
+        "through": 2520,
+        "present": 134,
+        "registered": 120,
+        "visitorsOnIsland": 24,
+        "absent": 10,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 67,
+        "unvaccinated": 67,
+        "coverage": 0.5,
+        "balance": 0,
+        "ever": 6,
+        "infections": 6,
+        "current": 0,
+        "peak": 6,
+        "activeHours": 19.325,
+        "waves": 1,
+        "planned": 72,
+        "denied": 29,
+        "doses": 72,
+        "decisionsFiltered": 2414,
+        "day": null,
+        "people": 158,
+        "outings": 158,
+        "facilityUsers": 158,
+        "busUsers": 150,
+        "airUsers": 53,
+        "distance": 797364.6029430832,
+        "workMinutes": 83986,
+        "socialMinutes": 31181,
+        "nearPairs": 903,
+        "nearMinutes": 55123,
+        "arrivals": 43,
+        "departures": 29,
+        "external": 1,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 5046.611411032171,
+        "partners": 11.430379746835444,
+        "policy": {
+          "border": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": true,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 27
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 155
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            },
+            "affected": 72,
+            "eligible": 120
+          }
+        ],
+        "initialIds": [
+          32,
+          106,
+          30,
+          44
+        ],
+        "initialRng": 801991304
+      },
+      {
+        "arm": "A",
+        "replicate": 3,
+        "seed": 1013904268,
+        "checkpoint": "Baseline-1013904268",
+        "through": 2520,
+        "present": 159,
+        "registered": 120,
+        "visitorsOnIsland": 39,
+        "absent": 0,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 0,
+        "unvaccinated": 159,
+        "coverage": 0,
+        "balance": 0,
+        "ever": 10,
+        "infections": 10,
+        "current": 2,
+        "peak": 9,
+        "activeHours": 27.866666666666667,
+        "waves": 2,
+        "planned": 72,
+        "denied": 0,
+        "doses": 0,
+        "decisionsFiltered": 0,
+        "day": null,
+        "people": 183,
+        "outings": 183,
+        "facilityUsers": 183,
+        "busUsers": 180,
+        "airUsers": 72,
+        "distance": 816545.3887251671,
+        "workMinutes": 89628.5,
+        "socialMinutes": 33670,
+        "nearPairs": 1185,
+        "nearMinutes": 70679,
+        "arrivals": 72,
+        "departures": 33,
+        "external": 5,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4461.996659700367,
+        "partners": 12.950819672131148,
+        "policy": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          }
+        ],
+        "initialIds": [
+          78,
+          73,
+          0,
+          62
+        ],
+        "initialRng": 3886317357
+      },
+      {
+        "arm": "B",
+        "replicate": 3,
+        "seed": 1013904268,
+        "checkpoint": "Baseline-1013904268",
+        "through": 2520,
+        "present": 131,
+        "registered": 120,
+        "visitorsOnIsland": 20,
+        "absent": 9,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 0,
+        "unvaccinated": 131,
+        "coverage": 0,
+        "balance": 0,
+        "ever": 6,
+        "infections": 6,
+        "current": 1,
+        "peak": 5,
+        "activeHours": 24.816666666666666,
+        "waves": 2,
+        "planned": 72,
+        "denied": 34,
+        "doses": 0,
+        "decisionsFiltered": 0,
+        "day": null,
+        "people": 152,
+        "outings": 152,
+        "facilityUsers": 152,
+        "busUsers": 146,
+        "airUsers": 47,
+        "distance": 724314.3265934883,
+        "workMinutes": 84693,
+        "socialMinutes": 30130,
+        "nearPairs": 869,
+        "nearMinutes": 62171,
+        "arrivals": 38,
+        "departures": 27,
+        "external": 1,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4765.225832851897,
+        "partners": 11.43421052631579,
+        "policy": {
+          "border": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 33
+          }
+        ],
+        "initialIds": [
+          78,
+          73,
+          0,
+          62
+        ],
+        "initialRng": 3886317357
+      },
+      {
+        "arm": "C",
+        "replicate": 3,
+        "seed": 1013904268,
+        "checkpoint": "Baseline-1013904268",
+        "through": 2520,
+        "present": 159,
+        "registered": 120,
+        "visitorsOnIsland": 39,
+        "absent": 0,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 0,
+        "unvaccinated": 159,
+        "coverage": 0,
+        "balance": 0,
+        "ever": 10,
+        "infections": 10,
+        "current": 2,
+        "peak": 9,
+        "activeHours": 24.683333333333334,
+        "waves": 2,
+        "planned": 72,
+        "denied": 0,
+        "doses": 0,
+        "decisionsFiltered": 2607,
+        "day": null,
+        "people": 183,
+        "outings": 183,
+        "facilityUsers": 183,
+        "busUsers": 175,
+        "airUsers": 72,
+        "distance": 892517.6284374329,
+        "workMinutes": 88942.5,
+        "socialMinutes": 32165,
+        "nearPairs": 1214,
+        "nearMinutes": 67760,
+        "arrivals": 72,
+        "departures": 33,
+        "external": 5,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4877.1455105870655,
+        "partners": 13.26775956284153,
+        "policy": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": false,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 178
+          }
+        ],
+        "initialIds": [
+          78,
+          73,
+          0,
+          62
+        ],
+        "initialRng": 3886317357
+      },
+      {
+        "arm": "D",
+        "replicate": 3,
+        "seed": 1013904268,
+        "checkpoint": "Baseline-1013904268",
+        "through": 2520,
+        "present": 159,
+        "registered": 120,
+        "visitorsOnIsland": 39,
+        "absent": 0,
+        "dead": 0,
+        "offshoreCases": 0,
+        "vaccinated": 72,
+        "unvaccinated": 87,
+        "coverage": 0.4528301886792453,
+        "balance": 0,
+        "ever": 10,
+        "infections": 10,
+        "current": 2,
+        "peak": 9,
+        "activeHours": 27.866666666666667,
+        "waves": 2,
+        "planned": 72,
+        "denied": 0,
+        "doses": 72,
+        "decisionsFiltered": 0,
+        "day": null,
+        "people": 183,
+        "outings": 183,
+        "facilityUsers": 183,
+        "busUsers": 180,
+        "airUsers": 72,
+        "distance": 816545.3887251671,
+        "workMinutes": 89628.5,
+        "socialMinutes": 33670,
+        "nearPairs": 1185,
+        "nearMinutes": 70679,
+        "arrivals": 72,
+        "departures": 33,
+        "external": 5,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 4461.996659700367,
+        "partners": 12.950819672131148,
+        "policy": {
+          "border": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": false,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": true,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            },
+            "affected": 72,
+            "eligible": 120
+          }
+        ],
+        "initialIds": [
+          78,
+          73,
+          0,
+          62
+        ],
+        "initialRng": 3886317357
+      },
+      {
+        "arm": "E",
+        "replicate": 3,
+        "seed": 1013904268,
+        "checkpoint": "Baseline-1013904268",
+        "through": 2520,
+        "present": 130,
+        "registered": 119,
+        "visitorsOnIsland": 20,
+        "absent": 9,
+        "dead": 1,
+        "offshoreCases": 0,
+        "vaccinated": 65,
+        "unvaccinated": 65,
+        "coverage": 0.5,
+        "balance": 0,
+        "ever": 6,
+        "infections": 6,
+        "current": 1,
+        "peak": 5,
+        "activeHours": 24.133333333333333,
+        "waves": 2,
+        "planned": 72,
+        "denied": 34,
+        "doses": 72,
+        "decisionsFiltered": 2331,
+        "day": null,
+        "people": 152,
+        "outings": 152,
+        "facilityUsers": 152,
+        "busUsers": 144,
+        "airUsers": 47,
+        "distance": 774542.7874305022,
+        "workMinutes": 85174.5,
+        "socialMinutes": 30695,
+        "nearPairs": 839,
+        "nearMinutes": 58693,
+        "arrivals": 38,
+        "departures": 27,
+        "external": 1,
+        "local": 1,
+        "initialCases": 4,
+        "metresPerPerson": 5095.67623309541,
+        "partners": 11.039473684210526,
+        "policy": {
+          "border": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "mobility": {
+            "on": true,
+            "day": 1,
+            "rate": 50
+          },
+          "vaccine": {
+            "on": true,
+            "day": 1,
+            "rate": 60,
+            "effect": 70
+          }
+        },
+        "execution": [
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": false,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            }
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "initial",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            }
+          },
+          {
+            "minute": 360,
+            "name": "border",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 33
+          },
+          {
+            "minute": 360,
+            "name": "mobility",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 50
+            },
+            "affected": 149
+          },
+          {
+            "minute": 360,
+            "name": "vaccine",
+            "type": "start",
+            "settings": {
+              "on": true,
+              "day": 1,
+              "rate": 60,
+              "effect": 70
+            },
+            "affected": 72,
+            "eligible": 120
+          }
+        ],
+        "initialIds": [
+          78,
+          73,
+          0,
+          62
+        ],
+        "initialRng": 3886317357
+      }
+    ],
+    "distribution": {
+      "A": {
+        "replicate": {
+          "min": 1,
+          "median": 2,
+          "max": 3
+        },
+        "seed": {
+          "min": 42,
+          "median": 1013904268,
+          "max": 2654435803
+        },
+        "through": {
+          "min": 2520,
+          "median": 2520,
+          "max": 2520
+        },
+        "present": {
+          "min": 158,
+          "median": 159,
+          "max": 159
+        },
+        "registered": {
+          "min": 119,
+          "median": 120,
+          "max": 120
+        },
+        "visitorsOnIsland": {
+          "min": 39,
+          "median": 39,
+          "max": 39
+        },
+        "absent": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "dead": {
+          "min": 0,
+          "median": 0,
+          "max": 1
+        },
+        "offshoreCases": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "vaccinated": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "unvaccinated": {
+          "min": 158,
+          "median": 159,
+          "max": 159
+        },
+        "coverage": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "balance": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "ever": {
+          "min": 9,
+          "median": 10,
+          "max": 12
+        },
+        "infections": {
+          "min": 9,
+          "median": 10,
+          "max": 12
+        },
+        "current": {
+          "min": 2,
+          "median": 2,
+          "max": 4
+        },
+        "peak": {
+          "min": 5,
+          "median": 9,
+          "max": 10
+        },
+        "activeHours": {
+          "min": 25.016666666666666,
+          "median": 27.866666666666667,
+          "max": 36
+        },
+        "waves": {
+          "min": 1,
+          "median": 2,
+          "max": 2
+        },
+        "planned": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "denied": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "doses": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "decisionsFiltered": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "people": {
+          "min": 183,
+          "median": 183,
+          "max": 183
+        },
+        "outings": {
+          "min": 183,
+          "median": 183,
+          "max": 183
+        },
+        "facilityUsers": {
+          "min": 183,
+          "median": 183,
+          "max": 183
+        },
+        "busUsers": {
+          "min": 175,
+          "median": 177,
+          "max": 180
+        },
+        "airUsers": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "distance": {
+          "min": 809875.2823561623,
+          "median": 816545.3887251671,
+          "max": 833481.7339393789
+        },
+        "workMinutes": {
+          "min": 86671.5,
+          "median": 89628.5,
+          "max": 89693
+        },
+        "socialMinutes": {
+          "min": 33670,
+          "median": 34713,
+          "max": 36362
+        },
+        "nearPairs": {
+          "min": 1180,
+          "median": 1182,
+          "max": 1185
+        },
+        "nearMinutes": {
+          "min": 68117,
+          "median": 68713,
+          "max": 70679
+        },
+        "arrivals": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "departures": {
+          "min": 33,
+          "median": 33,
+          "max": 33
+        },
+        "external": {
+          "min": 4,
+          "median": 5,
+          "max": 7
+        },
+        "local": {
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "initialCases": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "metresPerPerson": {
+          "min": 4425.547991017281,
+          "median": 4461.996659700367,
+          "max": 4554.544994204256
+        },
+        "partners": {
+          "min": 12.896174863387978,
+          "median": 12.918032786885245,
+          "max": 12.950819672131148
+        },
+        "initialRng": {
+          "min": 801991304,
+          "median": 2012632547,
+          "max": 3886317357
+        }
+      },
+      "B": {
+        "replicate": {
+          "min": 1,
+          "median": 2,
+          "max": 3
+        },
+        "seed": {
+          "min": 42,
+          "median": 1013904268,
+          "max": 2654435803
+        },
+        "through": {
+          "min": 2520,
+          "median": 2520,
+          "max": 2520
+        },
+        "present": {
+          "min": 131,
+          "median": 131,
+          "max": 134
+        },
+        "registered": {
+          "min": 119,
+          "median": 120,
+          "max": 120
+        },
+        "visitorsOnIsland": {
+          "min": 19,
+          "median": 20,
+          "max": 24
+        },
+        "absent": {
+          "min": 7,
+          "median": 9,
+          "max": 10
+        },
+        "dead": {
+          "min": 0,
+          "median": 0,
+          "max": 1
+        },
+        "offshoreCases": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "vaccinated": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "unvaccinated": {
+          "min": 131,
+          "median": 131,
+          "max": 134
+        },
+        "coverage": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "balance": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "ever": {
+          "min": 6,
+          "median": 7,
+          "max": 9
+        },
+        "infections": {
+          "min": 6,
+          "median": 7,
+          "max": 9
+        },
+        "current": {
+          "min": 1,
+          "median": 1,
+          "max": 3
+        },
+        "peak": {
+          "min": 5,
+          "median": 6,
+          "max": 6
+        },
+        "activeHours": {
+          "min": 24.816666666666666,
+          "median": 26.633333333333333,
+          "max": 36
+        },
+        "waves": {
+          "min": 1,
+          "median": 2,
+          "max": 2
+        },
+        "planned": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "denied": {
+          "min": 29,
+          "median": 34,
+          "max": 36
+        },
+        "doses": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "decisionsFiltered": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "people": {
+          "min": 148,
+          "median": 152,
+          "max": 158
+        },
+        "outings": {
+          "min": 148,
+          "median": 152,
+          "max": 158
+        },
+        "facilityUsers": {
+          "min": 148,
+          "median": 152,
+          "max": 158
+        },
+        "busUsers": {
+          "min": 142,
+          "median": 146,
+          "max": 148
+        },
+        "airUsers": {
+          "min": 43,
+          "median": 47,
+          "max": 53
+        },
+        "distance": {
+          "min": 666047.4043175293,
+          "median": 708272.3493508608,
+          "max": 724314.3265934883
+        },
+        "workMinutes": {
+          "min": 84693,
+          "median": 84966,
+          "max": 86614.5
+        },
+        "socialMinutes": {
+          "min": 30130,
+          "median": 31444,
+          "max": 34730
+        },
+        "nearPairs": {
+          "min": 775,
+          "median": 869,
+          "max": 892
+        },
+        "nearMinutes": {
+          "min": 56181,
+          "median": 60907,
+          "max": 62171
+        },
+        "arrivals": {
+          "min": 36,
+          "median": 38,
+          "max": 43
+        },
+        "departures": {
+          "min": 24,
+          "median": 27,
+          "max": 29
+        },
+        "external": {
+          "min": 1,
+          "median": 2,
+          "max": 4
+        },
+        "local": {
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "initialCases": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "metresPerPerson": {
+          "min": 4482.736388296587,
+          "median": 4500.320299442766,
+          "max": 4765.225832851897
+        },
+        "partners": {
+          "min": 10.472972972972974,
+          "median": 11.291139240506329,
+          "max": 11.43421052631579
+        },
+        "initialRng": {
+          "min": 801991304,
+          "median": 2012632547,
+          "max": 3886317357
+        }
+      },
+      "C": {
+        "replicate": {
+          "min": 1,
+          "median": 2,
+          "max": 3
+        },
+        "seed": {
+          "min": 42,
+          "median": 1013904268,
+          "max": 2654435803
+        },
+        "through": {
+          "min": 2520,
+          "median": 2520,
+          "max": 2520
+        },
+        "present": {
+          "min": 159,
+          "median": 159,
+          "max": 159
+        },
+        "registered": {
+          "min": 120,
+          "median": 120,
+          "max": 120
+        },
+        "visitorsOnIsland": {
+          "min": 39,
+          "median": 39,
+          "max": 39
+        },
+        "absent": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "dead": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "offshoreCases": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "vaccinated": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "unvaccinated": {
+          "min": 159,
+          "median": 159,
+          "max": 159
+        },
+        "coverage": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "balance": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "ever": {
+          "min": 9,
+          "median": 10,
+          "max": 15
+        },
+        "infections": {
+          "min": 9,
+          "median": 10,
+          "max": 15
+        },
+        "current": {
+          "min": 2,
+          "median": 3,
+          "max": 4
+        },
+        "peak": {
+          "min": 5,
+          "median": 9,
+          "max": 10
+        },
+        "activeHours": {
+          "min": 24.683333333333334,
+          "median": 36,
+          "max": 36
+        },
+        "waves": {
+          "min": 1,
+          "median": 1,
+          "max": 2
+        },
+        "planned": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "denied": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "doses": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "decisionsFiltered": {
+          "min": 2607,
+          "median": 2664,
+          "max": 2697
+        },
+        "people": {
+          "min": 183,
+          "median": 183,
+          "max": 183
+        },
+        "outings": {
+          "min": 183,
+          "median": 183,
+          "max": 183
+        },
+        "facilityUsers": {
+          "min": 183,
+          "median": 183,
+          "max": 183
+        },
+        "busUsers": {
+          "min": 172,
+          "median": 175,
+          "max": 176
+        },
+        "airUsers": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "distance": {
+          "min": 882170.8477579441,
+          "median": 891299.754625537,
+          "max": 892517.6284374329
+        },
+        "workMinutes": {
+          "min": 86229.5,
+          "median": 88113.5,
+          "max": 88942.5
+        },
+        "socialMinutes": {
+          "min": 32165,
+          "median": 36266,
+          "max": 36932
+        },
+        "nearPairs": {
+          "min": 1195,
+          "median": 1214,
+          "max": 1249
+        },
+        "nearMinutes": {
+          "min": 64611,
+          "median": 67608,
+          "max": 67760
+        },
+        "arrivals": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "departures": {
+          "min": 33,
+          "median": 33,
+          "max": 33
+        },
+        "external": {
+          "min": 4,
+          "median": 5,
+          "max": 7
+        },
+        "local": {
+          "min": 1,
+          "median": 1,
+          "max": 4
+        },
+        "initialCases": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "metresPerPerson": {
+          "min": 4820.605725453247,
+          "median": 4870.490462434628,
+          "max": 4877.1455105870655
+        },
+        "partners": {
+          "min": 13.060109289617486,
+          "median": 13.26775956284153,
+          "max": 13.650273224043715
+        },
+        "initialRng": {
+          "min": 801991304,
+          "median": 2012632547,
+          "max": 3886317357
+        }
+      },
+      "D": {
+        "replicate": {
+          "min": 1,
+          "median": 2,
+          "max": 3
+        },
+        "seed": {
+          "min": 42,
+          "median": 1013904268,
+          "max": 2654435803
+        },
+        "through": {
+          "min": 2520,
+          "median": 2520,
+          "max": 2520
+        },
+        "present": {
+          "min": 158,
+          "median": 159,
+          "max": 159
+        },
+        "registered": {
+          "min": 119,
+          "median": 120,
+          "max": 120
+        },
+        "visitorsOnIsland": {
+          "min": 39,
+          "median": 39,
+          "max": 39
+        },
+        "absent": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "dead": {
+          "min": 0,
+          "median": 0,
+          "max": 1
+        },
+        "offshoreCases": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "vaccinated": {
+          "min": 71,
+          "median": 72,
+          "max": 72
+        },
+        "unvaccinated": {
+          "min": 87,
+          "median": 87,
+          "max": 87
+        },
+        "coverage": {
+          "min": 0.44936708860759494,
+          "median": 0.4528301886792453,
+          "max": 0.4528301886792453
+        },
+        "balance": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "ever": {
+          "min": 9,
+          "median": 10,
+          "max": 12
+        },
+        "infections": {
+          "min": 9,
+          "median": 10,
+          "max": 12
+        },
+        "current": {
+          "min": 2,
+          "median": 2,
+          "max": 4
+        },
+        "peak": {
+          "min": 5,
+          "median": 9,
+          "max": 10
+        },
+        "activeHours": {
+          "min": 25.016666666666666,
+          "median": 27.866666666666667,
+          "max": 36
+        },
+        "waves": {
+          "min": 1,
+          "median": 2,
+          "max": 2
+        },
+        "planned": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "denied": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "doses": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "decisionsFiltered": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "people": {
+          "min": 183,
+          "median": 183,
+          "max": 183
+        },
+        "outings": {
+          "min": 183,
+          "median": 183,
+          "max": 183
+        },
+        "facilityUsers": {
+          "min": 183,
+          "median": 183,
+          "max": 183
+        },
+        "busUsers": {
+          "min": 175,
+          "median": 177,
+          "max": 180
+        },
+        "airUsers": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "distance": {
+          "min": 809875.2823561623,
+          "median": 816545.3887251671,
+          "max": 833481.7339393789
+        },
+        "workMinutes": {
+          "min": 86671.5,
+          "median": 89628.5,
+          "max": 89693
+        },
+        "socialMinutes": {
+          "min": 33670,
+          "median": 34713,
+          "max": 36362
+        },
+        "nearPairs": {
+          "min": 1180,
+          "median": 1182,
+          "max": 1185
+        },
+        "nearMinutes": {
+          "min": 68117,
+          "median": 68713,
+          "max": 70679
+        },
+        "arrivals": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "departures": {
+          "min": 33,
+          "median": 33,
+          "max": 33
+        },
+        "external": {
+          "min": 4,
+          "median": 5,
+          "max": 7
+        },
+        "local": {
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "initialCases": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "metresPerPerson": {
+          "min": 4425.547991017281,
+          "median": 4461.996659700367,
+          "max": 4554.544994204256
+        },
+        "partners": {
+          "min": 12.896174863387978,
+          "median": 12.918032786885245,
+          "max": 12.950819672131148
+        },
+        "initialRng": {
+          "min": 801991304,
+          "median": 2012632547,
+          "max": 3886317357
+        }
+      },
+      "E": {
+        "replicate": {
+          "min": 1,
+          "median": 2,
+          "max": 3
+        },
+        "seed": {
+          "min": 42,
+          "median": 1013904268,
+          "max": 2654435803
+        },
+        "through": {
+          "min": 2520,
+          "median": 2520,
+          "max": 2520
+        },
+        "present": {
+          "min": 130,
+          "median": 132,
+          "max": 134
+        },
+        "registered": {
+          "min": 119,
+          "median": 120,
+          "max": 120
+        },
+        "visitorsOnIsland": {
+          "min": 19,
+          "median": 20,
+          "max": 24
+        },
+        "absent": {
+          "min": 7,
+          "median": 9,
+          "max": 10
+        },
+        "dead": {
+          "min": 0,
+          "median": 0,
+          "max": 1
+        },
+        "offshoreCases": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "vaccinated": {
+          "min": 65,
+          "median": 67,
+          "max": 67
+        },
+        "unvaccinated": {
+          "min": 65,
+          "median": 65,
+          "max": 67
+        },
+        "coverage": {
+          "min": 0.5,
+          "median": 0.5,
+          "max": 0.5075757575757576
+        },
+        "balance": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "ever": {
+          "min": 6,
+          "median": 6,
+          "max": 8
+        },
+        "infections": {
+          "min": 6,
+          "median": 6,
+          "max": 8
+        },
+        "current": {
+          "min": 0,
+          "median": 1,
+          "max": 2
+        },
+        "peak": {
+          "min": 5,
+          "median": 6,
+          "max": 6
+        },
+        "activeHours": {
+          "min": 19.325,
+          "median": 24.133333333333333,
+          "max": 36
+        },
+        "waves": {
+          "min": 1,
+          "median": 1,
+          "max": 2
+        },
+        "planned": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "denied": {
+          "min": 29,
+          "median": 34,
+          "max": 36
+        },
+        "doses": {
+          "min": 72,
+          "median": 72,
+          "max": 72
+        },
+        "decisionsFiltered": {
+          "min": 2331,
+          "median": 2349,
+          "max": 2414
+        },
+        "people": {
+          "min": 148,
+          "median": 152,
+          "max": 158
+        },
+        "outings": {
+          "min": 148,
+          "median": 152,
+          "max": 158
+        },
+        "facilityUsers": {
+          "min": 148,
+          "median": 152,
+          "max": 158
+        },
+        "busUsers": {
+          "min": 136,
+          "median": 144,
+          "max": 150
+        },
+        "airUsers": {
+          "min": 43,
+          "median": 47,
+          "max": 53
+        },
+        "distance": {
+          "min": 733993.4694732035,
+          "median": 774542.7874305022,
+          "max": 797364.6029430832
+        },
+        "workMinutes": {
+          "min": 83986,
+          "median": 85174.5,
+          "max": 86884.5
+        },
+        "socialMinutes": {
+          "min": 29181,
+          "median": 30695,
+          "max": 31181
+        },
+        "nearPairs": {
+          "min": 839,
+          "median": 848,
+          "max": 903
+        },
+        "nearMinutes": {
+          "min": 54863,
+          "median": 55123,
+          "max": 58693
+        },
+        "arrivals": {
+          "min": 36,
+          "median": 38,
+          "max": 43
+        },
+        "departures": {
+          "min": 24,
+          "median": 27,
+          "max": 29
+        },
+        "external": {
+          "min": 1,
+          "median": 1,
+          "max": 4
+        },
+        "local": {
+          "min": 0,
+          "median": 1,
+          "max": 1
+        },
+        "initialCases": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "metresPerPerson": {
+          "min": 4959.415334278402,
+          "median": 5046.611411032171,
+          "max": 5095.67623309541
+        },
+        "partners": {
+          "min": 11.039473684210526,
+          "median": 11.430379746835444,
+          "max": 11.45945945945946
+        },
+        "initialRng": {
+          "min": 801991304,
+          "median": 2012632547,
+          "max": 3886317357
+        }
+      }
+    }
+  }
+}

@@ -1,8 +1,22 @@
-# Artificial Society Laboratory · 0.5.0
+# Artificial Society Laboratory · 0.6.0
+
+[島を開く](https://mosuzuki.github.io/artificial-society/) · [航空交通](AIR_TRANSPORT.md) · [開放人口](POPULATION_DYNAMICS.md) · [介入](INTERVENTION_MODEL.md) · [検証](VALIDATION.md)
+
+## 空港のある島で実験する
+
+1. World の **View airport** で進入、降機、搭乗、離陸を追う。起動時は住民1,000人、3便/日、12席で疾病は未導入。
+2. **Settings** で規模、便、期間、乱数、仮想疾病の型と島外シナリオを選ぶ。Advanced で詳細値を確認する。初期曝露0人、島外 None なら疾病イベントのない対照が作れる。
+3. 水際対策、任意の外出制限、接種を選び **Start new run** を押す。既存世界は置き換わる。途中で介入だけを変更するには **Apply policies now** を使う。
+4. **Health** で日別発生と現在数、入離島、免疫、接種の推移を見る。設定した時間で一時停止する。**Data** は社会活動と実験条件を含むデータ出力、**Compare** は同一の初期世界からの[5条件比較](EXPERIMENT_FRAMEWORK.md)に使う。
+5. 途中の世界は **Lab** で保存・復元できる。従来の閉鎖世界を使う場合は Lab の Reset または World の Create island を選ぶ。
+
+仮想時間を用いる教育・研究用のモデルです。実在の疾病、製剤や政策効果の予測には使えません。
+
+## 既存の島と研究機能
 
 [島を開く](https://mosuzuki.github.io/artificial-society/) · [検証結果](VALIDATION.md) · [性能](PERFORMANCE.md) · [変更履歴](CHANGELOG.md)
 
-海に囲まれた架空の島に1,000人が暮らす計算実験環境です。3つの居住地区と中心市街地に計100施設があり、住民は徒歩やバスで移動します。実際に生じた個体間の近接、同室、交流、身体接触を区別して記録します。現実の人口への較正は行っていません。
+海に囲まれた架空の島に1,000人が暮らす計算実験環境です。3つの居住地区と中心市街地に空港・宿泊施設を除いて計100施設があり、住民は徒歩やバスで移動します。実際に生じた個体間の近接、同室、交流、身体接触を区別して記録します。現実の人口への較正は行っていません。
 
 ## 仮想疾病を導入する
 
@@ -18,7 +32,7 @@
 
 ## 操作
 
-- **Island** で地区名を押すと拡大します。ドラッグで回転、Shift＋ドラッグで平行移動、ホイールで拡大縮小できます。Interiors で外壁・屋根を隠します。画面下部の Site pairs は同一施設に滞在中の全ペア数です。
+- **World** で地区名を押すと拡大します。ドラッグで回転、Shift＋ドラッグで平行移動、ホイールで拡大縮小できます。Interiors で外壁・屋根を隠します。画面下部の Site pairs は同一施設に滞在中の全ペア数です。
 - **Mobility** では選んだ住民の経路、車両別乗車人数、停留所の列、道路負荷、地区間の移動を確認できます。Agent で個体番号を指定し、Follow で追跡できます。
 - **Contacts** で近接と空間共有を切り替え、場所や個体を絞ります。**Analytics** で時間窓とイベント区分を選び、Calculate at current tick を押すと、その時点の行列とネットワーク指標が得られます。下の Research tables から個別の events をCSVまたはJSONで取得できます。同じ時点で複数表を取得するには Pause を押してください。
 - **Agent / Cognition / Network** では判断記録、記憶、学習、信頼関係を確認できます。Network は社会関係を、Analytics は観測された接触を扱います。
@@ -26,7 +40,7 @@
 
 ## バスの本数を変える比較実験
 
-1. Island 下部の Create island で初期状態を作り、Lab の Save checkpoint を押します。保存前に現在の世界を残す場合は先に保存してください。
+1. World 下部の Create island で初期状態を作り、Lab の Save checkpoint を押します。保存前に現在の世界を残す場合は先に保存してください。
 2. Lab の Shop supply にある既定値0を消し、Buses per line に1、Ticks に720を入力します。Compare で既定の各2台と各1台を6時間ずつ並列計算します。
 3. 結果の windowPartners は期間中の平均近接相手数、windowNearMinutesPerPerson は1人あたりの近接分数です。Results JSON に両群の値と条件が入ります。Fork で介入側を開き、必要な時間まで進めて個別イベントも調べられます。
 
