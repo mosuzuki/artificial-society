@@ -1,3 +1,13 @@
+# 疾病動態の実測 0.5
+
+人口1,000、初期E 10人、世界・疾病シード42。Node 24.24.0で48時間（5,760 tick）の描画なし計算に20.71秒、終了時のJSヒープ410.9 MB。[測定値](docs/results/health-study.json) には6時間おきの値を含む。初期世界の生成を除き、導入と途中の集計を含む。
+
+[ブラウザでの疾病表示](docs/results/health-browser.json) は Linux、Chromium 158.0.8127.0、1280×800、ソフトウェア描画で5.097秒に44フレーム機会、8.63回/秒、測定時のJSヒープ60.5 MB。[疾病なしの回帰試験](docs/results/health-regression.json) では10.39回/秒。反復実験との同時負荷があり、差を疾病による純粋な処理コストとは解釈できない。ヒープは測定時点の値であり、ピークやGPUメモリを含まない。
+
+npm test、node scripts/health-study.js、node scripts/health-repeats.js で再実行できる。ブラウザはPython PlaywrightとChromiumで python scripts/health-browser.py を実行する。URL を指定しなければ一時ローカルサーバーを使う。
+
+---
+
 # 島の実行性能 · 0.4.0
 
 既定人口1,000人、3地区、100施設、バス6台。Linux、Chromium 158.0.8127.0、1280×800、WebGL 2、ANGLE SwiftShaderによるソフトウェア描画。[計測コード](scripts/browser.py) · [ブラウザ結果](docs/results/island-browser.json)

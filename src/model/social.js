@@ -3,7 +3,7 @@ export function coPresence(agents) {
   const occupancy = new Map();
   let pairs = 0;
   for (const a of agents) {
-    if (a.route.length) continue;
+    if (a.route.length || a.mode === "dead") continue;
     const n = occupancy.get(a.goal.id) ?? 0;
     pairs += n;
     occupancy.set(a.goal.id, n + 1);
@@ -140,6 +140,7 @@ export function socialize(w, occupied) {
   const rand = w.random.rand;
   if (w.tick % 240 === 0)
     for (const a of w.agents) {
+      if (a.mode === "dead") continue;
       for (const [id, r] of Object.entries(a.memory.social)) {
         const gap = w.minute - r.last;
         if (gap > 240) {
@@ -197,13 +198,14 @@ export function communities(agents) {
   const seen = new Set(),
     groups = [];
   for (const a of agents) {
-    if (seen.has(a.i)) continue;
+    if (seen.has(a.i) || a.mode === "dead") continue;
     const members = [a.i];
     seen.add(a.i);
     for (const i of members)
       for (const [id, tie] of Object.entries(agents[i].memory.social)) {
         if (
           !seen.has(+id) &&
+          agents[id].mode !== "dead" &&
           tie.strength >= 0.15 &&
           agents[id].memory.social[i]?.strength >= 0.15
         ) {

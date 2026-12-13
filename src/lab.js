@@ -42,7 +42,7 @@ async function unpack(file) {
       : file;
   const s = JSON.parse(await raw.text());
   if (s.population > 3000 || s.legacy || !s.island)
-    throw Error("Viewer requires a v0.4 island with up to 3,000 residents");
+    throw Error("Viewer requires an island with up to 3,000 residents");
   return s;
 }
 function worker(payload) {

@@ -1,3 +1,5 @@
+import { reseed } from "./model/disease.js";
+import { summary } from "./model/surveillance.js";
 import { summarize } from "./analysis.js";
 import { Simulation } from "./model/engine.js";
 import { settings } from "./model/island.js";
@@ -80,7 +82,12 @@ export function fork(checkpoint, id, changes = {}, seed) {
       })
     : restore(cp);
   if (restart) {
-    if (cp.environment.some((x) => x !== 1) || cp.ai || cp.meta.changes.length)
+    if (
+      cp.epidemic ||
+      cp.environment.some((x) => x !== 1) ||
+      cp.ai ||
+      cp.meta.changes.length
+    )
       throw Error("Use a fresh reset for structural comparisons");
     w.meta.changes.push({ tick: 0, regenerated: true, conditions: setup });
   }
@@ -101,6 +108,7 @@ export function fork(checkpoint, id, changes = {}, seed) {
       throw Error("Invalid seed");
     w.seed = seed;
     w.random = randomStream(seed);
+    if (w.epidemic) reseed(w, seed);
   }
   w.meta.startRng = w.random.state();
   intervene(
@@ -111,14 +119,14 @@ export function fork(checkpoint, id, changes = {}, seed) {
   );
   return w;
 }
-export function result(w) {
+export function result(w, { health = true } = {}) {
   return {
     modelVersion: version,
     seed: w.seed,
     tick: w.tick,
     minute: w.minute,
     meta: structuredClone(w.meta),
-    metrics: metrics(w),
+    metrics: { ...metrics(w), ...(health && w.epidemic ? summary(w) : {}) },
     settings: structuredClone({
       config: w.config,
       island: w.island?.c,
@@ -144,10 +152,11 @@ export function result(w) {
 export function difference(a, b) {
   const delta = {};
   for (const k in a.metrics)
-    delta[k] =
-      a.metrics[k] == null || b.metrics[k] == null
-        ? null
-        : b.metrics[k] - a.metrics[k];
+    if (k !== "waves")
+      delta[k] =
+        a.metrics[k] == null || b.metrics[k] == null
+          ? null
+          : b.metrics[k] - a.metrics[k];
   delta.changedGoals =
     b.meta.changes.some((c) => c.regenerated) ||
     a.agents.length !== b.agents.length

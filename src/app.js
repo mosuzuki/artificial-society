@@ -1,3 +1,4 @@
+import { setupHealth, healthPanel, resetHealth } from "./health-ui.js";
 import {
   setup,
   options,
@@ -76,11 +77,14 @@ $("fast").onclick = () => {
   $("fast").classList.toggle("on", (fast = !fast));
   $("fast").textContent = fast ? "Show 3D" : "Headless";
   if (render) $("view").querySelector("canvas").hidden = fast;
+  $("view").classList.toggle("fast", fast);
   updated = -Infinity;
 };
 function replace(world) {
   model = world;
   clearAnalysis();
+  resetHealth(world);
+  updated = -Infinity;
   $("resident").max = world.agents.length;
   $("facility").replaceChildren(new Option("All shops", ""));
   for (const p of world.island.places.filter((p) => p.type === 2))
@@ -122,7 +126,9 @@ function update() {
   $("worldName").textContent =
     (model.meta?.id ?? "Original") + " · Tick " + model.tick;
   $("stats").innerHTML = Object.entries({
-    population: model.agents.length,
+    population: model.epidemic
+      ? model.agents.filter((a) => a.mode !== "dead").length
+      : model.agents.length,
     ...activityCounts(model.agents),
     "Site pairs": model.pairs,
   })
@@ -136,6 +142,7 @@ function update() {
     )
     .join("");
   if (tab === "ai") showControl(model);
+  healthPanel(tab, model, fast);
   islandPanel(tab, model, model.agents[selected]);
   panel(tab, model.agents[selected], model, resident);
 }
@@ -156,8 +163,20 @@ function frame(now) {
       }
     }
   }
-  if (!fast && render) render(model, selected, follow, options(tab));
-  if (updated === -Infinity || (!paused && now - updated > 650)) {
+  if (!fast && render)
+    render(model, selected, follow, {
+      ...options(tab),
+      health: $("colors").classList.contains("on"),
+    });
+  if (
+    updated === -Infinity ||
+    (!paused &&
+      (now - updated > 650 ||
+        (model.epidemic &&
+          tab === "health" &&
+          !fast &&
+          +$("dashboard").dataset.tick !== model.tick)))
+  ) {
     update();
     updated = now;
   }
@@ -186,6 +205,13 @@ laboratory(
 
 control(() => model, download);
 
+setupHealth(
+  () => model,
+  download,
+  () => {
+    updated = -Infinity;
+  },
+);
 activate("island");
 setup(
   () => model,

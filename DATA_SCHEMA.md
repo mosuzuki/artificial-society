@@ -1,3 +1,23 @@
+# 健康データ 0.5
+
+Health → Research tables または src/health-research.js の healthTable(world, table) を使う。JSON は meta、table、rows。CSV はメタデータを meta_ 列、配列をJSONセルにする。モデル版、実験ID、世界シード、疾病シード、tick、初日0時からのモデル分、仮想疾病設定が付く。IDは内部で0始まり、画面の Resident は1始まり。まだ発生していない時点は null またはフィールドなし。
+
+| 表 | 1行の意味 |
+|---|---|
+| states | 個体の身体、感染、臨床、生死、検査、入院、免疫、死亡時点。死亡者は最後の状態を凍結する |
+| infections | 個体・エピソード別の感染、感染性開始、発症、受診、検査、診断、入退院、回復、死亡時点。source が null の行は導入例 |
+| clinical / recovery / deaths | 臨床遷移、回復、死亡イベント。id と episode で感染履歴へ結合する |
+| immunity | 個人の免疫水準、最終回復、経過分、獲得・消失履歴、接種歴の予約欄 |
+| care | 受診・検査・結果・診断・入退院など。facility は診療所ID |
+| population / hourly | 日別の人口と保有状態 / 導入時と毎正時の状態 |
+| epidemic | 日別イベント数とその時点の状態。newInfections、onsets、deaths、recovered は日別、ever、infections、dead、recoveries は累積 |
+| surveillance / notifications | 日別の受診、検査、入退院、報告等 / 報告済みの個別記録。origin が元の診断・死亡時刻、minute が報告時刻 |
+| experiment | 初期条件、分岐、導入履歴、集計、疾病・報告乱数状態 |
+
+反復は別の Runs CSV と Full JSON。各試行の開始シードと共通の保存点、計算期間、日別値、終了判定を記録する。CSVは試行単位、JSONには分位点も含める。完全な再開には Lab の保存点が必要。既存の接触・移動履歴の上限と独立に、疾病エピソードと日別・時間別の健康記録を保持する。長期試験は保存容量に注意する。
+
+---
+
 # 島のデータ 0.4.0
 
 Lab の完全JSONが再開用。island は縮尺、設定 c、ゾーン、道路、世帯と施設、transit は車両・待ちに関係する運行状態、contacts は接触計測の状態。各個体の trip、mode、room、transport、trail に進行中の移動と学習がある。閉じたイベントは内部では配列に圧縮する。研究では Analytics の表または src/data.js の research(world, table, options) で名前付き列に展開する。

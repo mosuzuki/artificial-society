@@ -19,7 +19,7 @@
         </svg>
         <div>
           <h1>Artificial Society Laboratory</h1>
-          <small>MODEL 0.4 · ISLAND WORLD</small>
+          <small>MODEL 0.5 · ISLAND WORLD</small>
         </div>
       </div>
       <div class="row">
@@ -45,6 +45,8 @@
             ><button id="minus" aria-label="Zoom out">−</button>
             <button id="cut">Interiors</button>
           </div>
+          <div id="healthKey" hidden></div>
+          <div id="fastHealth" hidden></div>
           <div id="tip">
             Drag to orbit · Shift-drag to pan · Click a district to zoom
           </div>
@@ -56,7 +58,8 @@
           <button data-tab="island" class="on">Island</button
           ><button data-tab="mobility">Mobility</button
           ><button data-tab="contacts">Contacts</button
-          ><button data-tab="analytics">Analytics</button>
+          ><button data-tab="analytics">Analytics</button
+          ><button data-tab="health">Health</button>
         </nav>
         <nav>
           <button data-tab="person">Agent</button
@@ -80,6 +83,82 @@
             ><button id="next" aria-label="Next resident">›</button
             ><button id="follow">Follow</button>
           </div>
+          <section id="health" hidden>
+            <h2>Population health</h2>
+            <p class="note">
+              Fictional disease · accelerated model time · no clinical
+              calibration
+            </p>
+            <div class="row healthrow">
+              <button id="colors" aria-pressed="false">Disease colors</button
+              ><button id="healthFast">Run headless</button>
+            </div>
+            <form id="entry">
+              <label
+                >New exposures<input
+                  type="number"
+                  id="imports"
+                  value="10"
+                  required
+                  min="1"
+                  max="3000"
+              /></label>
+              <button id="introduce" class="primary" type="submit">
+                Introduce now
+              </button>
+            </form>
+            <details id="profileBox">
+              <summary>Disease &amp; reporting assumptions</summary>
+              <p class="note">
+                Set before first introduction. Durations in model minutes.
+                Probabilities from 0 to 1.
+              </p>
+              <form id="profile"></form>
+            </details>
+            <p id="healthNotice" role="status"></p>
+            <div id="dashboard"></div>
+            <h3>Research tables</h3>
+            <div class="row healthrow">
+              <select id="healthTable" aria-label="Health dataset"></select
+              ><button id="healthCSV">CSV</button
+              ><button id="healthJSON">JSON</button>
+            </div>
+            <h3>Repeated experiments</h3>
+            <p class="note">
+              Independent disease seeds from a copy of this island. Before
+              introduction, each run draws new initial cases. Otherwise each
+              continues the existing outbreak.
+            </p>
+            <form id="repetitions">
+              <label
+                >Runs<input
+                  type="number"
+                  required
+                  id="nRuns"
+                  min="2"
+                  max="20"
+                  value="3" /></label
+              ><label
+                >Hours per run<input
+                  type="number"
+                  required
+                  id="hours"
+                  min="1"
+                  max="336"
+                  value="48"
+              /></label>
+            </form>
+            <div class="row">
+              <button id="replicate">Run in worker</button
+              ><button id="cancelHealth" disabled>Cancel</button>
+            </div>
+            <p id="repNotice" role="status"></p>
+            <div id="repOutput"></div>
+            <div id="repFiles" class="row" hidden>
+              <button id="repCSV">Runs CSV</button
+              ><button id="repJSON">Full JSON</button>
+            </div>
+          </section>
           <section id="island">
             <div id="islandLive"></div>
             <h3>New closed population</h3>

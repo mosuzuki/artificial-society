@@ -1,9 +1,10 @@
+import { checkDisease } from "./model/disease.js";
 import { places, types } from "./model/space.js";
 import { randomStream } from "./model/random.js";
 import { Simulation, stepMinutes } from "./model/engine.js";
 import { activityCounts } from "./observation.js";
 export { activityCounts };
-export const version = "0.4.0";
+export const version = "0.5.0";
 export function snapshot(w, id = w.meta.id + "-" + w.seed + "-" + w.tick) {
   const { agents, random, pairs, ...world } = w;
   return structuredClone({
@@ -33,6 +34,7 @@ export function restore(input) {
     typeof input === "string" ? JSON.parse(input) : structuredClone(input);
   check(
     (s?.modelVersion === version ||
+      s?.modelVersion === "0.4.0" ||
       (s?.modelVersion === "0.3.0" && !s.island)) &&
       s.stepMinutes === stepMinutes &&
       uint(s.seed) &&
@@ -68,6 +70,7 @@ export function restore(input) {
     "island",
     "transit",
     "contacts",
+    "epidemic",
   ])
     if (Object.hasOwn(s, k)) w[k] = s[k];
   w.random = randomStream(s.rng);
@@ -120,5 +123,6 @@ export function restore(input) {
       goal: map[a.goal],
     };
   });
+  checkDisease(w);
   return w;
 }

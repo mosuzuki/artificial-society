@@ -1,12 +1,17 @@
+import { surveillance } from "./model/surveillance.js";
 import { append } from "./model/memory.js";
 import { communities } from "./model/social.js";
 export function activityCounts(agents) {
   const counts = { home: 0, work: 0, shop: 0, park: 0, moving: 0 };
-  for (const a of agents) counts[a.route.length ? "moving" : a.act]++;
+  for (const a of agents)
+    if (a.mode !== "dead") counts[a.route.length ? "moving" : a.act]++;
   return counts;
 }
 export function metrics(w) {
-  const n = w.agents.length;
+  const alive = w.epidemic
+    ? w.agents.filter((a) => a.mode !== "dead")
+    : w.agents;
+  const n = alive.length;
   let health = 0,
     resources = 0,
     squares = 0,
@@ -16,7 +21,7 @@ export function metrics(w) {
     success = 0,
     links = 0,
     trust = 0;
-  for (const a of w.agents) {
+  for (const a of alive) {
     health += a.health;
     resources += a.resources;
     squares += a.resources ** 2;
@@ -32,11 +37,13 @@ export function metrics(w) {
   return {
     population: n,
     ...activityCounts(w.agents),
-    health: health / n,
-    resources: resources / n,
-    resourceSD: Math.sqrt(Math.max(0, squares / n - (resources / n) ** 2)),
-    age: age / n,
-    reward: reward / n,
+    health: health / (n || 1),
+    resources: resources / (n || 1),
+    resourceSD: Math.sqrt(
+      Math.max(0, squares / (n || 1) - (resources / (n || 1)) ** 2),
+    ),
+    age: age / (n || 1),
+    reward: reward / (n || 1),
     attempts,
     success,
     links,
@@ -80,17 +87,19 @@ export function record(w) {
       : {}),
   };
   if (!aggregate)
-    frame.trajectories = w.agents.map((a) => [
-      a.i,
-      a.x,
-      a.z,
-      a.act,
-      a.goal.id,
-      a.health,
-      a.resources,
-      !!a.route.length,
-      a.mode ?? null,
-    ]);
+    frame.trajectories = w.agents
+      .filter((a) => a.mode !== "dead")
+      .map((a) => [
+        a.i,
+        a.x,
+        a.z,
+        a.act,
+        a.goal.id,
+        a.health,
+        a.resources,
+        !!a.route.length,
+        a.mode ?? null,
+      ]);
   append(w.frames, frame, frames);
 }
 // Deterministic systematic sample. Observation never consumes the simulation RNG.
@@ -104,6 +113,7 @@ export function observe(w, stride = 10) {
     i += stride
   ) {
     const a = w.agents[i];
+    if (a.mode === "dead") continue;
     sample.push({
       id: i,
       activity: a.route.length ? "moving" : a.act,
@@ -112,7 +122,13 @@ export function observe(w, stride = 10) {
       z: Math.round(a.z / 10) * 10,
     });
   }
-  return { tick: w.tick, minute: w.minute, stride, sample };
+  return {
+    tick: w.tick,
+    minute: w.minute,
+    stride,
+    sample,
+    ...(w.epidemic ? { surveillance: surveillance(w) } : {}),
+  };
 }
 export function evaluateEstimate(w, estimate) {
   const m = metrics(w),

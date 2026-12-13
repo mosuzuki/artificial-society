@@ -17,6 +17,7 @@ export function metabolism(a, dt, minute, quality) {
     home = still && a.act === "home",
     hour = (minute / 60) % 24;
   a.sleeping = home && (hour < 6 || hour >= 22 || a.fatigue > 75);
+  const care = a.disease?.admitted;
   const food = still && a.act === "shop" && a.resources > 0 ? quality : 0;
   a.age += dt / 525600;
   a.hunger = bound(a.hunger + dt * (0.14 - 2 * food));
@@ -32,6 +33,16 @@ export function metabolism(a, dt, minute, quality) {
   a.resources = bound(
     a.resources + dt * (still && a.act === "work" ? 0.19 : -food * 0.05),
   );
+  if (care) {
+    a.hunger = bound(a.hunger - dt * 0.2);
+    a.thirst = bound(a.thirst - dt * 0.25);
+    a.fatigue = bound(a.fatigue - dt * 0.2);
+    a.energy = bound(a.energy + dt * 0.15);
+  }
+  if (a.disease && a.disease.clinical !== "none") {
+    a.health = bound(a.health - dt * 0.035);
+    a.energy = bound(a.energy - dt * 0.05);
+  }
   a.loneliness = bound(a.loneliness + dt * 0.045);
   a.boredom = bound(
     a.boredom + dt * (still && a.act === "park" ? -0.7 : 0.035),

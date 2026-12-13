@@ -1,3 +1,11 @@
+# 健康情報へのアクセス 0.5
+
+個体向けの入力は perception.healthSignals の症状、本人の検査、入院に限定した健康情報を加える。真の感染状態、感染源、将来の経過予定を含めない。Observer の observe には疾病のある島で匿名の日別 surveillance 集計が加わる。
+
+src/scientist.js の scientist(world) が受ける構造化命令を拡張した。op が surveillance なら日別観測を取得できる。疾病のある島の権限なしの results は観測に限定し、直接の compare、evaluate も制限する。ホストが scientist(world,{truth:true}) とした研究用の呼出しに限り、burden は真の集計と曲線、healthTable は table で選んだ表、evaluateHealth は estimate に指定した現在感染者数等の絶対誤差を返す。replicate は導入後の世界で runs 2〜10、steps 1〜10,000 の独立した複製を実行する。既存の set に疾病設定は開放しない。権限の選択は呼出し元の責任で、ブラウザの研究画面は研究者向けである。
+
+---
+
 # 高次判断と研究操作
 
 AI タブで hybrid または llm を選び Apply を押す。Local test は公園を提案する非言語のテスト用実装。利用対象は先頭 N 人。非対象、通信中、予算切れ、検証失敗時は learning または utility に戻る。低層の移動と身体は常にエンジンが処理する。事前呼び出しは判断時のみで、モデル分の最短間隔と、任意のストレス閾値0.5を使う。回答は次に利用可能な判断時に再検証する。llm は検証済みの候補を採用し hybrid は候補に25点を加えて再選択する。
