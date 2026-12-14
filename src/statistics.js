@@ -44,6 +44,10 @@ export function restore(input) {
       uint(s.seed) &&
       uint(s.rng) &&
       uint(s.tick) &&
+      (s.untilTick == null ||
+        (Number.isInteger(s.untilTick) &&
+          s.untilTick > 0 &&
+          s.untilTick <= 365 * 2880)) &&
       s.minute === 360 + s.tick * stepMinutes,
   );
   check(

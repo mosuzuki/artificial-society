@@ -18,6 +18,26 @@ import { places, move } from "./space.js";
 import { weights, settle } from "./learning.js";
 import { coPresence, seedTies, socialize, events } from "./social.js";
 export const stepMinutes = 0.5;
+// Derived indexes never enter checkpoints. Keep original ID order and retain
+// residents and arriving visitors, including those still aboard aircraft.
+const rosters = new WeakMap();
+function roster(w) {
+  if (!w.air?.departures) return w.agents;
+  let r = rosters.get(w);
+  if (!r || r.n !== w.agents.length || r.out !== w.air.departures) {
+    r = {
+      n: w.agents.length,
+      out: w.air.departures,
+      list: w.agents.filter(
+        (a) =>
+          a.travel.role !== "visitor" ||
+          !["left", "outbound"].includes(a.travel.status),
+      ),
+    };
+    rosters.set(w, r);
+  }
+  return r.list;
+}
 export class Simulation {
   constructor({
     seed = 42,
@@ -89,20 +109,32 @@ export class Simulation {
     }
 
     if (this.air) startDay(this);
-    if (this.epidemic) progress(this);
+    if (this.epidemic) progress(this, roster(this));
     if (this.air) fly(this);
+    const active = roster(this);
     const space = (a) =>
       this.island ? a.goal.id * 100000 + a.room : a.goal.id;
+    let needRooms = this.tick % 30 === 0;
     const rooms = new Map();
-    for (const a of this.agents) {
+    for (const a of active) {
       if (a.away || a.mode === "dead") continue;
-      if (!a.route.length && !a.disease?.admitted) {
-        const key = space(a);
-        if (!rooms.has(key)) rooms.set(key, []);
-        rooms.get(key).push(a.i);
-      }
+      if (!a.route.length && a.next <= this.minute && !a.disease?.admitted)
+        needRooms = true;
       metabolism(a, stepMinutes, this.minute, this.environment[a.goal.id]);
     }
+    if (needRooms)
+      for (const a of active) {
+        if (
+          !a.away &&
+          a.mode !== "dead" &&
+          !a.route.length &&
+          !a.disease?.admitted
+        ) {
+          const key = space(a);
+          if (!rooms.has(key)) rooms.set(key, []);
+          rooms.get(key).push(a.i);
+        }
+      }
     if (this.tick % 30 === 0)
       socialize(
         this,
@@ -110,7 +142,7 @@ export class Simulation {
           ? rooms.values()
           : [...rooms.keys()].sort((x, y) => x - y).map((id) => rooms.get(id)),
       );
-    for (const a of this.agents) {
+    for (const a of active) {
       if (
         a.away ||
         a.travel?.phase ||
@@ -127,13 +159,13 @@ export class Simulation {
       if (!this.island) move(a, stepMinutes);
     }
     if (this.island) {
-      moveIsland(this, stepMinutes);
+      moveIsland(this, stepMinutes, active);
       if (this.tick % this.contacts.c.every === 0)
-        sampleContacts(this, contactReceiver(this));
+        sampleContacts(this, contactReceiver(this), active);
     }
-    if (this.air) activity(this);
+    if (this.air) activity(this, active);
     if (this.epidemic) finishInterval(this);
-    this.pairs = coPresence(this.agents);
+    this.pairs = coPresence(active);
     if (this.tick) record(this);
   }
   run(steps) {

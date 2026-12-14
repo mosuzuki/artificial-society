@@ -61,20 +61,17 @@ function chart(title, rows, items, marks = []) {
           ":" +
           String(Math.floor(r.minute % 60)).padStart(2, "0")
         : "D" + r.day;
-  const max = Math.max(
-    1,
-    ...rows.flatMap((r) => items.map(([k]) => r[k] ?? 0)),
-  );
+  let max = 1;
+  for (const r of rows) for (const [k] of items) max = Math.max(max, r[k] ?? 0);
+  const elapsed = rows[0].elapsed != null;
+  const origin = elapsed ? rows[0].axisStart : rows[0].minute;
+  const end = elapsed ? rows[0].axisEnd : rows.at(-1).minute;
+  const px = (t) => 34 + (270 * (t - origin)) / Math.max(0.5, end - origin);
   const x = (i) =>
-      rows.length === 1
-        ? 180
-        : timed
-          ? 34 +
-            (270 *
-              (rows[i].minute -
-                (rows[0].elapsed != null ? 360 : rows[0].minute))) /
-              (rows.at(-1).minute -
-                (rows[0].elapsed != null ? 360 : rows[0].minute))
+      timed
+        ? px(rows[i].minute)
+        : rows.length === 1
+          ? 180
           : 34 + (270 * i) / (rows.length - 1),
     y = (v) => 97 - (83 * v) / max;
   const label = (x, y, s, anchor = "end") =>
@@ -91,24 +88,26 @@ function chart(title, rows, items, marks = []) {
     '<path d="M34 14H304 M34 55H304 M34 97H304" stroke="#2a4655"/>' +
     label(29, 17, fmt(max)) +
     label(29, 99, 0);
-  for (const i of new Set([0, rows.length - 1]))
-    if (rows[0].elapsed == null || i === rows.length - 1)
+  if (elapsed) {
+    const divisions = end === origin ? 0 : end - origin < 1440 ? 1 : 4;
+    for (let i = 0; i <= divisions; i++) {
+      const t = origin + ((end - origin) * i) / (divisions || 1);
+      svg += label(
+        px(t),
+        113,
+        fmt((t - 360) / 1440) + " d",
+        i === divisions ? "end" : "start",
+      );
+    }
+  } else
+    for (const i of new Set([0, rows.length - 1]))
       svg += label(x(i), 113, stamp(rows[i]), "middle");
-  if (rows[0].elapsed != null && rows.length > 1)
-    svg += label(34, 113, "0 d", "middle");
-  const start =
-      rows[0].elapsed != null
-        ? 360
-        : timed
-          ? rows[0].minute
-          : (rows[0].day - 1) * 1440,
-    last = timed ? rows.at(-1).minute : rows.at(-1).day * 1440;
+  const start = timed ? origin : (rows[0].day - 1) * 1440;
+  const last = timed ? end : rows.at(-1).day * 1440;
   for (const e of marks) {
     if (e.minute < start || e.minute > last) continue;
     const pos = timed
-      ? rows.length === 1
-        ? 180
-        : 34 + (270 * (e.minute - start)) / Math.max(0.5, last - start)
+      ? px(e.minute)
       : x(Math.floor(e.minute / 1440) + 1 - rows[0].day);
     svg +=
       '<path d="M' +
@@ -128,30 +127,53 @@ function chart(title, rows, items, marks = []) {
       "</title></path>";
   }
   for (const [k, , color] of items) {
-    const points = rows
+    let points = rows
       .map((r, i) => (r[k] == null ? null : [x(i), y(r[k]), r]))
       .filter(Boolean);
+    // Reduce SVG work only. Retain endpoints and extrema in chronological
+    // order per horizontal pixel. Source series and exports stay untouched.
+    if (points.length > 1080) {
+      const shown = [];
+      for (let i = 0; i < points.length;) {
+        let j = i + 1,
+          lo = i,
+          hi = i;
+        while (
+          j < points.length &&
+          Math.floor(points[j][0]) === Math.floor(points[i][0])
+        ) {
+          if (points[j][1] < points[lo][1]) lo = j;
+          if (points[j][1] > points[hi][1]) hi = j;
+          j++;
+        }
+        for (const n of new Set([i, Math.min(lo, hi), Math.max(lo, hi), j - 1]))
+          shown.push(points[n]);
+        i = j;
+      }
+      points = shown;
+    }
     svg +=
       '<polyline fill="none" stroke-width="2" stroke="' +
       color +
       '" points="' +
       points.map(([x, y]) => x + "," + y).join(" ") +
       '"/>';
-    for (const [x, y, r] of points)
-      svg +=
-        '<circle cx="' +
-        x +
-        '" cy="' +
-        y +
-        '" r="2.6" fill="' +
-        color +
-        '"><title>' +
-        esc(stamp(r)) +
-        " · " +
-        esc(k) +
-        " " +
-        fmt(r[k]) +
-        "</title></circle>";
+    if (points.length <= 90)
+      for (const [x, y, r] of points)
+        svg +=
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="2.6" fill="' +
+          color +
+          '"><title>' +
+          esc(stamp(r)) +
+          " · " +
+          esc(k) +
+          " " +
+          fmt(r[k]) +
+          "</title></circle>";
   }
   return (
     '<figure class="chart"><figcaption>' +
@@ -319,7 +341,7 @@ export function setupHealth(current, download, refresh) {
     }
     clearRuns();
     const runs = +$("nRuns").value,
-      steps = 120 * +$("hours").value;
+      steps = 2880 * +$("hours").value;
     const message = (s) => ($("repNotice").textContent = s);
     try {
       const tick = w.tick;
@@ -333,10 +355,30 @@ export function setupHealth(current, download, refresh) {
         stop();
         message(e.message || "Worker unavailable");
       };
+      let done = 0;
       worker.onmessage = ({ data }) => {
+        if (data.day)
+          return message(
+            done +
+              " complete · " +
+              (runs - done) +
+              " remaining · day " +
+              data.day +
+              " / " +
+              steps / 2880,
+          );
         if (data.n) {
+          done = data.n;
           message(
-            "Tick " + tick + " · " + data.n + " / " + runs + " runs complete",
+            "Tick " +
+              tick +
+              " · " +
+              data.n +
+              " / " +
+              runs +
+              " complete · " +
+              (runs - data.n) +
+              " remaining",
           );
           return;
         }
@@ -352,8 +394,8 @@ export function setupHealth(current, download, refresh) {
             " · " +
             runs +
             " runs × " +
-            steps / 120 +
-            " h · " +
+            steps / 2880 +
+            " days · " +
             r.completed +
             " ended",
         );
@@ -424,6 +466,7 @@ export function healthPanel(tab, w, fast) {
       ["Infected now", x.current],
       ["Ever infected", x.ever],
       ["In hospital", x.inpatients],
+      ["Admissions total", sum("admissions")],
       ["Deaths", x.dead],
       ["Immune %", x.immuneShare == null ? null : 100 * x.immuneShare],
       ["Vaccinated %", x.coverage == null ? null : 100 * x.coverage],
@@ -436,8 +479,9 @@ export function healthPanel(tab, w, fast) {
     (w.tick === w.untilTick ? "Run complete" : "Day " + last.day) +
     "</p>";
   const movement = w.air ? days(w) : [];
+  const byDay = new Map(movement.map((t) => [t.day, t]));
   const series = rows.map((r) => ({
-    ...movement.find((t) => t.day === r.day),
+    ...byDay.get(r.day),
     ...r,
     minute: r.through,
     elapsed: (r.through - 360) / 1440,
@@ -445,17 +489,30 @@ export function healthPanel(tab, w, fast) {
     local: r.local ?? r.newInfections - r.imports,
     initialCases: r.initialCases ?? r.imports,
     external: r.external ?? 0,
-    arrivals: movement.find((t) => t.day === r.day)?.arrivals ?? 0,
-    departures: movement.find((t) => t.day === r.day)?.departures ?? 0,
+    arrivals: byDay.get(r.day)?.arrivals ?? 0,
+    departures: byDay.get(r.day)?.departures ?? 0,
   }));
   const points = (title, items) => {
-    const data =
+    const axisEnd = Math.min(
+      w.minute,
+      +$("end8").value > 0 ? 360 + 1440 * +$("end8").value : w.minute,
+    );
+    const span = +$("span8").value;
+    const axisStart = span ? Math.max(360, axisEnd - span * 1440) : 360;
+    const source =
       title === "Epidemic dynamics"
-        ? [
-            ...d.timeline.filter((r) => r.minute < w.minute),
-            { ...x, minute: w.minute },
-          ].map((r) => ({ ...r, elapsed: (r.minute - 360) / 1440 }))
+        ? [...d.timeline, { ...x, minute: w.minute }]
         : series;
+    const data = source
+      .filter((r) => r.minute >= axisStart && r.minute <= axisEnd)
+      .map((r) => ({
+        ...r,
+        elapsed: (r.minute - 360) / 1440,
+        axisStart,
+        axisEnd,
+      }));
+    if (!data.length)
+      return '<p class="note">No samples in selected window.</p>';
     return chart(title + " · people", data, items, marks);
   };
   $("main7").dataset.tick = w.tick;

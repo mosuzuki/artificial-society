@@ -45,12 +45,13 @@ async function unpack(file) {
     throw Error("Viewer requires an island with up to 3,000 residents");
   return s;
 }
-function worker(payload) {
+function worker(payload, progress) {
   return new Promise((resolve, reject) => {
     const task = new Worker(new URL("./worker.js", import.meta.url), {
       type: "module",
     });
     task.onmessage = ({ data }) => {
+      if (data.day || data.done) return progress(payload.arm, data.day);
       task.terminate();
       if (data.error) reject(Error(data.error));
       else resolve(data.results);
@@ -161,18 +162,29 @@ export function laboratory(current, load, download) {
     return "Forked · paused. Save to keep this branch.";
   });
   safe("compare", async () => {
+    if (!$("steps").reportValidity()) throw Error("Choose 1–365 days.");
     const changes = conditions(),
       args = {
-        steps: +$("steps").value,
+        steps: 2880 * +$("steps").value,
         repeats: +$("repeats").value,
         checkpoint: await read(),
       };
     $("results").textContent = "Computing both arms…";
     $("resultFile").disabled = true;
     try {
+      let done = 0;
+      const progress = (arm, day) => {
+        if (!day) done++;
+        $("results").textContent =
+          done +
+          " complete · " +
+          (args.repeats * 2 - done) +
+          " remaining" +
+          (day ? " · " + arm + " day " + day : "");
+      };
       const [a, b] = await Promise.all([
-        worker({ ...args, arm: "A", changes: {} }),
-        worker({ ...args, arm: "B", changes }),
+        worker({ ...args, arm: "A", changes: {} }, progress),
+        worker({ ...args, arm: "B", changes }, progress),
       ]);
       const comparisons = a.map((x, i) => ({
         control: x,
@@ -183,8 +195,8 @@ export function laboratory(current, load, download) {
         "<h3>Intervention − control</h3><small>" +
         esc(args.checkpoint.checkpoint) +
         " · " +
-        args.steps +
-        " ticks</small>" +
+        args.steps / 2880 +
+        " days</small>" +
         comparisons
           .map(
             ({ delta }, i) =>
@@ -212,7 +224,19 @@ export function laboratory(current, load, download) {
       interval: +$("interval").value,
       frames: +$("frames").value,
       aggregate: $("aggregate").checked,
+      visitorLogDays: +$("logDays8").value,
     });
+    if (w.contacts) {
+      const s = w.contacts;
+      s.c.limit = +$("eventLimit8").value;
+      for (const row of s.events.splice(
+        0,
+        Math.max(0, s.events.length - s.c.limit),
+      )) {
+        s.dropped++;
+        s.through = Math.max(s.through, row[0]);
+      }
+    }
     w.frames = w.frames.slice(-w.config.frames);
     return "Recording updated";
   });

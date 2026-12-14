@@ -1,5 +1,5 @@
 import { distance, unique } from "./population.js";
-import { path, roomPoint, open, hours } from "./island.js";
+import { path, routeDistance, roomPoint, open, hours } from "./island.js";
 import { types } from "./space.js";
 import { append, remember } from "./memory.js";
 export const modes = {
@@ -79,9 +79,9 @@ export function estimate(w, a, to) {
     c = g.c,
     from = a.goal,
     walk = footSpeed(a, c);
-  const direct = path(g, from.node, to.node);
+  const direct = routeDistance(g, from.node, to.node);
   const doors = 23 * g.scale * 2;
-  const walkDistance = direct.distance + doors;
+  const walkDistance = direct + doors;
   const cost = walkDistance / walk,
     wet = 1 + 0.6 * c.rain + (0.9 * a.fatigue) / 100;
   const score = cost * wet;
@@ -101,11 +101,11 @@ export function estimate(w, a, to) {
   const d = from.district || to.district,
     line = w.transit.routes[d - 1];
   if (!line.vehicles) return result;
-  const left = path(g, from.node, g.zones[from.district].stop).distance,
-    right = path(g, g.zones[to.district].stop, to.node).distance;
+  const left = routeDistance(g, from.node, g.zones[from.district].stop),
+    right = routeDistance(g, g.zones[to.district].stop, to.node);
   const t = w.minute + (left + doors / 2) / walk;
   if (t % 1440 > line.last || t % 1440 < line.first - 20) return result;
-  const ride = path(g, ...line.stops, "bus").distance,
+  const ride = routeDistance(g, ...line.stops, "bus"),
     wait = line.headway / 2;
   const penalty = a.transport.penalty[d] ?? 0;
   const crowd =
@@ -445,16 +445,16 @@ function vehicle(w, b, queue, dt) {
       b.at === 0 ? w.minute + 1 : nextSlot(w.minute + 1, first, last, period);
   }
 }
-export function moveIsland(w, dt) {
+export function moveIsland(w, dt, active = w.agents) {
   const g = w.island,
     queue = [];
   for (const e of g.edges) e.load = 0;
-  for (const a of w.agents)
+  for (const a of active)
     if (a.trip && a.mode === "walk") {
       const edge = g.edges[a.route[0][2]];
       if (edge) edge.load++;
     }
-  for (const a of w.agents) {
+  for (const a of active) {
     if (!a.trip) continue;
     pedestrian(w, a, dt);
     if (a.mode === "wait" && a.trip.queued < w.minute)

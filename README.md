@@ -1,6 +1,17 @@
+# Open Island 0.7 · 長期運転
+
+[公開版](https://mosuzuki.github.io/artificial-society/) で **Epidemic Simulation** を選ぶ。最上部で期間（既定100日、1〜365日または Unlimited）とモードを設定し **Start Simulation** を押す。新しい島を生成するので、途中から続ける場合は **Resume** を使う。
+
+- **Visual** は3Dを毎フレーム、**Fast** は運転中に約250ミリ秒間隔で描画する。最速は **Headless / MAX**。3Dを止めてグラフと実測速度を更新する。倍率は目標値。
+- 期間のボタンは日数。100日から180日に延ばす場合は **180 → Extend current run**。追加日数でなく開始時からの合計。完了後は延長してから Resume。Unlimited からの終了は Stop。Stop は結果を残して運転終了、Reset は実験条件と世界の初期化。
+- **Chart window** で表示日数を、**End day** で表示終点を指定する。空欄なら最新。全期間は Full run と空欄。反復と比較では有限日数を選ぶ。
+- [計算規則](SIMULATION_PROTOCOL.md)・[計測条件](PERFORMANCE.md)・[検証範囲](VALIDATION.md) を参照。ブラウザを閉じる前に必要な世界を保存する。
+
+---
+
 # Artificial Society Laboratory 0.7
 
-[公開アプリ](https://mosuzuki.github.io/artificial-society/) の **Epidemic Simulation** を開き、Nominal R₀ と日数などを設定し **Start Simulation** を押す。同じ画面の上部に現在の8指標、下に5グラフが表示される。開始すると設定欄は閉じる。再度開くと次回の条件を編集できる。進行中の介入変更だけは Apply policies now で反映できる。Reset は既定条件の未導入世界に戻して一時停止する。
+[公開アプリ](https://mosuzuki.github.io/artificial-society/) の **Epidemic Simulation** を開き、Nominal R₀ と日数などを設定し **Start Simulation** を押す。同じ画面の上部に現在の9指標、下に5グラフが表示される。開始すると設定欄は閉じる。再度開くと次回の条件を編集できる。進行中の介入変更だけは Apply policies now で反映できる。Reset は既定条件の未導入世界に戻して一時停止する。
 
 グラフの横軸は開始後の日数。初日は06時開始で日別集計は0時区切り。入院の内訳は Hospitalizations の下、従来の追加導入・研究データ・反復は Secondary Analytics にある。World の地図下で入離島の実績を確認できる。以下の旧版の Settings と Health はこの画面に統合した。
 

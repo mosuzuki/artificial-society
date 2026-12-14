@@ -66,6 +66,25 @@ export function startDay(w) {
   const s = w.air,
     day = 1 + Math.floor(w.minute / 1440);
   if (s.daily.at(-1)?.day === day) return;
+  // Only visitors whose final flight has left. Residents can return.
+  const keep = w.config.visitorLogDays ?? 7;
+  if (keep > 0 && day > keep)
+    for (const a of w.agents) {
+      const v = a.travel;
+      if (
+        v?.role !== "visitor" ||
+        v.status !== "left" ||
+        v.logsExpired ||
+        w.minute - v.left < keep * 1440
+      )
+        continue;
+      a.traces.length =
+        a.history.length =
+        a.trail.length =
+        a.transport.history.length =
+          0;
+      v.logsExpired = w.minute;
+    }
   s.daily.push(stats(day));
   s.seen = {};
   s.users = {};
@@ -116,16 +135,17 @@ export function movement(w, row) {
 export function recordCase(w, origin) {
   plus(w, origin === "initial" ? "initialCases" : origin);
 }
-export function activity(w) {
+export function activity(w, active = w.agents) {
+  const day = w.air.daily.at(-1).day;
   const s = w.air,
     current = w.epidemic?.active ?? 0;
   s.peak = Math.max(s.peak, current);
   if (current) s.minutesActive += 0.5;
-  for (const a of w.agents) {
+  for (const a of active) {
     if (a.away || a.mode === "dead") continue;
-    if (a.countedDay !== s.daily.at(-1).day) {
+    if (a.countedDay !== day) {
       unique(w, "people", a.i);
-      a.countedDay = s.daily.at(-1).day;
+      a.countedDay = day;
       if (a.mode !== "stay" || a.goal !== a.home) unique(w, "outings", a.i);
       if (a.mode === "bus") unique(w, "busUsers", a.i);
       if (a.mode === "stay" && a.goal !== a.home)

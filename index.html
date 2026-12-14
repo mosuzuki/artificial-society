@@ -29,6 +29,7 @@
         ><select id="speed" aria-label="Playback speed">
           <option value="1">1×</option>
           <option value="5" selected>5×</option>
+          <option value="10">10×</option>
           <option value="20">20×</option>
         </select>
         <button id="fast">Headless</button>
@@ -141,17 +142,53 @@
           </section>
           <section id="health" hidden>
             <h2>Epidemic Simulation</h2>
-            <div id="headline"></div>
-            <div class="row control7">
-              <button class="primary" id="launch6">Start Simulation</button
-              ><button id="pause7">Pause</button
-              ><button id="reset7">Reset</button>
+            <div class="run8">
+              <div class="row">
+                <label
+                  >Simulation duration · days<input
+                    type="number"
+                    required
+                    min="1"
+                    max="365"
+                    value="100"
+                    id="duration7"
+                /></label>
+                <label>Speed<select id="rate8"></select></label>
+                <label
+                  >Mode<select id="mode8">
+                    <option>Visual</option>
+                    <option>Fast</option>
+                    <option value="MAX">Headless / MAX</option>
+                  </select></label
+                >
+              </div>
+              <div
+                id="presets8"
+                class="row"
+                aria-label="Duration presets in days"
+              ></div>
+              <div class="row">
+                <button id="extend8">Extend current run</button
+                ><small id="target8"></small>
+              </div>
             </div>
+            <div class="control7">
+              <div id="status8" role="status"></div>
+              <progress id="progress8" max="1"></progress>
+              <div class="row" style="flex-wrap: wrap">
+                <button class="primary" id="launch6">Start Simulation</button
+                ><button id="pause7">Pause</button
+                ><button id="stop8">Stop</button
+                ><button id="reset7">Reset</button>
+              </div>
+            </div>
+            <div id="headline"></div>
             <p id="error7" role="status"></p>
             <details id="setup" open>
               <summary>Disease settings &amp; interventions</summary>
               <p class="note">
-                Start replaces the island. Edits apply to the next run. Reset
+                Start replaces the island. Duration applies to Start or Extend.
+                Speed and mode change immediately. Stop keeps results. Reset
                 clears the run and restores defaults.
               </p>
               <form id="basic">
@@ -182,7 +219,7 @@
                     id="latent7"
                     type="number"
                     required
-                    value="0.08333"
+                    value="3"
                     min="0.001"
                     max="365"
                     step="any" /></label
@@ -191,7 +228,7 @@
                     id="infectious7"
                     type="number"
                     required
-                    value="0.5"
+                    value="5"
                     min="0.001"
                     max="365"
                     step="any" /></label
@@ -221,15 +258,6 @@
                     value="10"
                     min="0"
                     max="3000"
-                    step="1" /></label
-                ><label
-                  >Duration · days<input
-                    id="duration7"
-                    type="number"
-                    required
-                    value="2"
-                    min="1"
-                    max="14"
                     step="1"
                 /></label>
                 <h3 class="wide">Air travel</h3>
@@ -265,7 +293,8 @@
               <details id="advanced6">
                 <summary>Advanced settings</summary>
                 <p class="note">
-                  Fictional model only. Not estimates for any real disease.
+                  Symptom onset is independent of infectiousness and may precede
+                  it. Fictional model only. Not estimates for any real disease.
                   Outside arrival scenarios use 0%, 2%, 8% and 20% respectively.
                 </p>
                 <form id="extra">
@@ -328,6 +357,29 @@
               <button id="colors">Disease colors</button
               ><button id="healthFast">Run headless</button>
             </div>
+            <div class="row" id="zoom8">
+              <label
+                >Chart window<select id="span8">
+                  <option value="0">Full run</option>
+                  <option value="1">1 day</option>
+                  <option value="7">7 days</option>
+                  <option value="14">14 days</option>
+                  <option value="30">30 days</option>
+                  <option value="60">60 days</option>
+                  <option value="100">100 days</option>
+                  <option value="180">180 days</option>
+                  <option value="365">365 days</option>
+                </select></label
+              >
+              <label
+                >End day · blank = latest<input
+                  id="end8"
+                  type="number"
+                  min="1"
+                  step="1"
+                  placeholder="Latest"
+              /></label>
+            </div>
             <div id="main7"></div>
             <details id="secondary">
               <summary>Secondary Analytics</summary>
@@ -377,13 +429,13 @@
                     max="20"
                     value="3" /></label
                 ><label
-                  >Hours per run<input
+                  >Days per run<input
                     type="number"
                     required
                     id="hours"
                     min="1"
-                    max="336"
-                    value="48"
+                    max="365"
+                    value="2"
                 /></label>
               </form>
               <div class="row">
@@ -652,14 +704,14 @@
                 </select></label
               >
               <label
-                >Ticks
+                >Days per run
                 <input
                   id="steps"
                   type="number"
                   required
                   min="1"
-                  max="10000"
-                  value="240"
+                  max="365"
+                  value="1"
               /></label>
               <label
                 >Pairs
@@ -710,9 +762,32 @@
                   required
               /></label>
               <label
+                >Completed contacts to keep<input
+                  id="eventLimit8"
+                  type="number"
+                  min="100"
+                  max="500000"
+                  value="200000"
+                  required
+              /></label>
+              <label
+                >Departed visitor logs · days<input
+                  id="logDays8"
+                  type="number"
+                  min="0"
+                  max="365"
+                  value="7"
+                  required
+              /></label>
+              <label
                 ><input type="checkbox" id="aggregate" /> Aggregates only</label
               >
             </form>
+            <p class="note">
+              Applies to this world. At midnight, expired visitor decision,
+              learning and trip logs are cleared. Zero keeps logs. Daily totals
+              and health histories remain.
+            </p>
             <button id="logging">Update recording</button>
             <h2>World controls</h2>
             <div class="row">
