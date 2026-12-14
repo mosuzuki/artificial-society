@@ -1,3 +1,7 @@
+import { retireResident } from "./mobility.js";
+import { roomPoint } from "./island.js";
+import { endContacts } from "./contact.js";
+import { unique } from "./population.js";
 import { remember } from "./memory.js";
 import { event, schedule } from "./surveillance.js";
 export function perceived(a) {
@@ -19,6 +23,28 @@ export function care(w, a, random, reportRandom) {
   const h = a.disease,
     p = w.epidemic.profile;
   const episode = h.episodes.at(-1);
+  if (episode && !h.admitted && ["severe", "critical"].includes(h.clinical)) {
+    const hospital = w.island.places.find((b) => b.kind === "clinic");
+    if (a.goal !== hospital || a.mode !== "stay") {
+      endContacts(w.contacts, a.i);
+      retireResident(w, a, "hospital transfer");
+      if (a.travel) {
+        a.travel.phase = null;
+        a.travel.status =
+          a.travel.role === "resident" ? "permanent" : "visitor";
+      }
+      a.goal = hospital;
+      a.act = "park";
+      a.room = a.i % hospital.rooms;
+      [a.x, a.z] = roomPoint(hospital, a.room, a.i);
+      a.trail = [[a.x, a.z]];
+      hospital.occupancy++;
+      if (w.air) unique(w, "facilityUsers", a.i);
+      event(w, a, "transfer", { facility: hospital.id });
+    }
+    hospital.capacity = Math.max(hospital.capacity, hospital.occupancy);
+    p.beds = Math.max(p.beds, w.epidemic.bedsUsed + 1);
+  }
   if (
     !episode ||
     h.clinical === "none" ||
@@ -73,6 +99,8 @@ export function release(w, a, died) {
     h.admitted = false;
     w.epidemic.bedsUsed--;
     event(w, a, died ? "bedReleased" : "discharges", { facility: a.goal.id });
+    if (died) event(w, a, "inpatientDeaths", { facility: a.goal.id });
+    else a.next = w.minute;
     if (!died) h.episodes.at(-1).discharge = w.minute;
   }
   if (h.test === "pending") event(w, a, "testCancelled");

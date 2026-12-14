@@ -44,6 +44,7 @@ export function experiment({
   population = 1000,
   seed = 42,
   hours = 48,
+  stayDays = 1,
   flights = 3,
   seats = 12,
   external = "none",
@@ -64,7 +65,7 @@ export function experiment({
     population,
     seed,
     island,
-    air: { flights, seats, external, policies },
+    air: { stayDays, flights, seats, external, policies },
   });
   introduce(w, initial, disease);
   w.untilTick = hours * 120;
@@ -116,6 +117,7 @@ export function exportOpen(w, table) {
     untilTick: w.untilTick ?? null,
     air: s.config,
     interventions: s.policy,
+    target: w.epidemic?.target ?? null,
     disease: w.epidemic?.profile ?? null,
   };
   let rows;

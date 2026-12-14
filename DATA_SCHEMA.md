@@ -1,3 +1,9 @@
+# 0.7 追加項目
+
+experiment と健康表の meta.target は r0、severeShare、ifr。後二者は0〜1。手動の旧方式では null。air.config.stayDays は目標日数。days の admissions と discharges は日別件数、inpatients は時点在院者、inpatientDeaths は日別入院中死亡。入院累積は再入院を含む延べ件数。care に transfer と inpatientDeaths が加わる。入院患者の活動表示は hospital。
+
+---
+
 # 開放人口と介入 0.6
 
 Data から CSV または JSON を取得する。meta はモデル版、実験ID、シード、tick、minute、初期住民数、終了予定tick、航空条件、現在の介入と疾病条件。時刻は初日0時からのモデル分。CSV は meta_ 列を各行に付加し、配列やオブジェクトをJSONセルとする。Health の個票に島内滞在、旅行区分、接種フラグ、感染エピソードの origin を追加した。

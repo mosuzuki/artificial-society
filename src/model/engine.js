@@ -96,7 +96,7 @@ export class Simulation {
     const rooms = new Map();
     for (const a of this.agents) {
       if (a.away || a.mode === "dead") continue;
-      if (!a.route.length) {
+      if (!a.route.length && !a.disease?.admitted) {
         const key = space(a);
         if (!rooms.has(key)) rooms.set(key, []);
         rooms.get(key).push(a.i);

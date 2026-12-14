@@ -5,7 +5,8 @@ export function activityCounts(agents) {
   const counts = { home: 0, work: 0, shop: 0, park: 0, moving: 0 };
   for (const a of agents)
     if (!a.away && a.mode !== "dead")
-      counts[a.route.length ? "moving" : a.act]++;
+      if (a.disease?.admitted) counts.hospital = (counts.hospital ?? 0) + 1;
+      else counts[a.route.length ? "moving" : a.act]++;
   return counts;
 }
 export function metrics(w) {
@@ -95,7 +96,7 @@ export function record(w) {
         a.i,
         a.x,
         a.z,
-        a.act,
+        a.disease?.admitted ? "hospital" : a.act,
         a.goal.id,
         a.health,
         a.resources,
@@ -118,7 +119,11 @@ export function observe(w, stride = 10) {
     if (a.away || a.mode === "dead") continue;
     sample.push({
       id: i,
-      activity: a.route.length ? "moving" : a.act,
+      activity: a.disease?.admitted
+        ? "hospital"
+        : a.route.length
+          ? "moving"
+          : a.act,
       health: Math.round(a.health),
       x: Math.round(a.x / 10) * 10,
       z: Math.round(a.z / 10) * 10,

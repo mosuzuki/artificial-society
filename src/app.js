@@ -84,6 +84,8 @@ $("fast").onclick = () => {
   updated = -Infinity;
 };
 function replace(world) {
+  $("mapInfo").hidden = true;
+  $("error7").textContent = "";
   model = world;
   resetOpen(world);
   clearAnalysis();
@@ -114,7 +116,36 @@ $("export").onclick = () =>
     snapshot(model),
     "society-" + model.seed + "-" + model.tick + ".json",
   );
+$("pause7").onclick = () => $("pause").click();
+$("reset7").onclick = () => {
+  for (const id of ["basic", "extra"]) $(id).reset();
+  $("preset6").onchange();
+  $("error7").textContent = "";
+  if (fast) $("fast").click();
+  if (!paused) $("pause").click();
+  replace(new Simulation({ air: {} }));
+  $("setup").open = true;
+  $("secondary").open = false;
+  activate("health");
+};
 function update() {
+  $("pause7").textContent = paused ? "Resume" : "Pause";
+  const x = population(model),
+    s = model.air,
+    t = s?.daily.at(-1);
+  $("flows").innerHTML = Object.entries({
+    "On island": x.present,
+    Registered: x.registered,
+    Visiting: x.visitorsOnIsland,
+    Away: x.absent,
+    "In today": t?.arrivals ?? 0,
+    "Out today": t?.departures ?? 0,
+    "Total in": s?.arrivals ?? 0,
+    "Total out": s?.departures ?? 0,
+  })
+    .map(([k, v]) => "<div>" + k + "<b>" + v + "</b></div>")
+    .join("");
+
   const m = Math.floor(model.minute) % 1440;
   $("clock").textContent =
     "Day " +
@@ -235,12 +266,14 @@ setupOpen(
   (w) => {
     replace(w);
     if (paused) $("pause").click();
+    $("setup").open = false;
+    $("secondary").open = false;
     activate("health");
   },
   download,
   () => (updated = -Infinity),
 );
-$("openSetup").onclick = () => activate("setup");
+$("openSetup").onclick = () => activate("health");
 $("zoom6").onclick = () => {
   if (follow) $("follow").click();
   render?.airport();

@@ -23,6 +23,7 @@ const metadata = (w) => ({
   diseaseSeed: w.epidemic?.seed ?? null,
   tick: w.tick,
   minute: w.minute,
+  target: w.epidemic?.target ?? null,
   profile: w.epidemic?.profile ?? null,
 });
 export function healthTable(w, table) {
@@ -53,6 +54,8 @@ export function healthTable(w, table) {
       "admissions",
       "discharges",
       "bedReleased",
+      "transfer",
+      "inpatientDeaths",
       "testCancelled",
     ],
   };

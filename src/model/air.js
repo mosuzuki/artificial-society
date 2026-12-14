@@ -16,8 +16,17 @@ import {
 
 export const outside = { none: 0, low: 0.02, medium: 0.08, high: 0.2 };
 export function initializeAir(w, config) {
-  const { flights = 3, seats = 12, external = "none", policies = {} } = config;
+  const {
+    stayDays = 1,
+    flights = 3,
+    seats = 12,
+    external = "none",
+    policies = {},
+  } = config;
   if (
+    !Number.isFinite(stayDays) ||
+    stayDays < 0.1 ||
+    stayDays > 30 ||
     !Number.isInteger(flights) ||
     flights < 0 ||
     flights > 8 ||
@@ -32,7 +41,7 @@ export function initializeAir(w, config) {
     seed: w.seed,
     rng: (w.seed ^ 0x73ffcc) >>> 0,
     mobilitySeed: (w.seed ^ 0x8237ab) >>> 0,
-    config: { flights, seats, external },
+    config: { flights, seats, external, stayDays },
     next: flights ? 360 : null,
     flights: [],
     movements: [],
@@ -105,7 +114,11 @@ function visitor(w, r) {
       work.id,
       ...g.places.filter((p) => !p.district && p.type >= 2).map((p) => p.id),
     ],
-    travel: { role: "visitor", status: "inbound", stay: 1440 },
+    travel: {
+      role: "visitor",
+      status: "inbound",
+      stay: Math.round(1440 * (s.config.stayDays ?? 1)),
+    },
   });
   if (w.epidemic) a.disease = healthy();
   w.agents.push(a);
@@ -134,8 +147,17 @@ function prepare(w, t) {
     outbound: [],
     status: "approach",
   };
-  s.planned += c.seats;
-  for (let k = 0; k < c.seats; k++) {
+  // Defer new visitor demand when previous visitors are overdue.
+  const backlog = w.agents.filter(
+    (a) =>
+      a.travel.role === "visitor" &&
+      !a.away &&
+      a.mode !== "dead" &&
+      a.travel.leaveAt < f.arrival,
+  ).length;
+  f.planned = Math.min(c.seats, Math.max(inbound.length, c.seats - backlog));
+  s.planned += f.planned;
+  for (let k = 0; k < f.planned; k++) {
     const a = inbound[k];
     const denied = s.active.border && r.rand() < s.policy.border.rate / 100;
     if (denied) {
@@ -361,7 +383,7 @@ function flight(w, f, t) {
     for (const i of f.inbound) {
       const a = w.agents[i],
         [x, z] = roomPoint(b, 0, i);
-      if (a.mode === "dead") continue;
+      if (a.mode === "dead" || a.disease?.admitted) continue;
       interpolate(a, t, [
         [30, p.x, 0, p.z],
         [32, b.x, 0, b.z - b.depth / 2],
