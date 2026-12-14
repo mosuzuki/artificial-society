@@ -83,6 +83,7 @@ export function beginDay(w) {
     diagnoses: 0,
     reports: 0,
     admissions: 0,
+    inpatientDeaths: 0,
     discharges: 0,
     reportedDeaths: 0,
   });

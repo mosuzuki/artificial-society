@@ -29,6 +29,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
             page.click(button)
         return cap.value.path().read_text()
     tab("health")
+    page.click("#secondary summary")
     assert "No disease" in page.inner_text("#dashboard")
     page.click("#introduce")
     page.wait_for_selector('canvas[data-layer="health"]')

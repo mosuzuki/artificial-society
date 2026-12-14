@@ -1,0 +1,117 @@
+
+> artificial-society@0.7.0 test
+> node --test
+
+{ calls: 2, applied: 1, tokens: 1517 }
+✔ 7 bounded provider, revalidation, fallback, deterministic applied-action replay (125.559567ms)
+✔ bounded scientist commands, detached data, root is protected (74.659975ms)
+baseline and interventions [ 24, 1, 22, 22 ]
+memory 24 22
+✔ 1 body, traits and local conditions independently affect choice (11.664915ms)
+✔ 2 recall changes a decision at identical perception (1.950376ms)
+✔ memory bounded, consolidated and forgotten (0.423828ms)
+{
+  peak: 37,
+  admissions: 37,
+  discharges: 16,
+  deaths: 21,
+  external: 11,
+  local: 0
+}
+✔ hospital cohort, ambulance, discharge, inpatient death and offshore import at zero (1302.776744ms)
+✔ nominal R0 reference expectation, bounds and step (27.296889ms)
+{ moving: 61, tick: 1417, rng: 3379137434, bytes: 1744097 }
+{ i: 0, changed: 29, resources: -11.081940230636441 }
+{ i: 1, changed: 36, resources: -12.59822415588539 }
+✔ 5 resume JSON during travel, including pending rewards and RNG (1537.23971ms)
+✔ 6 three forks, two paired replicates (1160.006991ms)
+✔ Observation cannot modify the world (57.169107ms)
+H4 32 8 peak beds 32 32
+H5 {
+  day: 1,
+  visits: 56,
+  visitors: 28,
+  tests: 28,
+  diagnoses: 28,
+  reports: 28,
+  admissions: 28,
+  discharges: 28,
+  reportedDeaths: 0,
+  inpatients: 0
+}
+✔ H1 · passive before introduction, old island checkpoint, no invisible activity after extinction (535.510875ms)
+✔ H2 · separated states, waning, repeat episodes, daily balance, colors (80.944753ms)
+✔ H3 · only sampled proximity can create secondary events; daily and person records reconcile (239.634332ms)
+✔ H4 · clinical events, death stops every activity and delayed notification survives (318.214272ms)
+✔ H5/H7 · exact JSON restart with pending reports and a running branch, discharge and testing (1216.769668ms)
+✔ H6 · repeated seeds, bounded trials, right-censored waves excluded from completed durations (657.090759ms)
+✔ H8 · passive reporting, observed and privileged capabilities, all research tables (454.512117ms)
+✔ H9/H10 · subjective input excludes infection status, actual symptoms influence choices and memories (104.744197ms)
+✔ H11 · a passenger death releases the seat and cannot resume on alighting (123.244929ms)
+✔ H12 · midnight snapshots, reporting delay crossing a day, and observer isolation (57.059929ms)
+{
+  board: 216,
+  alight: 216,
+  denied: 37,
+  maxStep: 77.50000000000003,
+  nearBus: 266
+}
+{ count: 195, minutes: 2268, edges: 148 }
+✔ coast, terrain, frontage and walking & bus graph connectivity (176.684461ms)
+✔ closed population, rooms, continuous travel, capacity and onboard measurement (1465.74682ms)
+✔ walls block proximity and room sharing, sustained near and separate shared bands (4.129454ms)
+✔ minimum duration, brief gaps and clipped windows (1.58122ms)
+✔ matrix reciprocity, totals, weighted edges, exports and Brandes (869.02189ms)
+✔ JSON resumption with passengers, memory, contact windows, learning and forks (902.480756ms)
+✔ midnight gap, minimum duration and event start attributed to original day (1.177415ms)
+✔ contact definitions are passive and results are detached (251.358219ms)
+✔ default population reproduces the pre-refactor trajectory at noon (147.393421ms)
+✔ replay, bounds and conservation across a day boundary (676.687144ms)
+✔ co-presence counts unordered stationary pairs (0.404819ms)
+✔ aircraft manifest, terminal, city transit, outbound and exact in-flight replay (638.88437ms)
+✔ residents retain ID, memory, ties and health offshore and after delayed return (1786.016146ms)
+✔ zero rates leave actions, manifests, random streams and epidemic unchanged (590.881989ms)
+✔ scheduled day 2 activation, vaccination denominator, closed entry and movement ledger survive restore (1011.160205ms)
+✔ optional choices only, food and care remain available (6.630087ms)
+✔ open stocks, origins, deaths, ledgers and daily files agree with individual histories (557.206558ms)
+✔ five independent arms paired within each seed (949.088258ms)
+✔ outside scenario none with zero seeds generates no disease, high generates external events (276.757002ms)
+✔ vaccine protection is applied independently from recovery and severity (10.103816ms)
+✔ invalid open population ledgers, manifest and policies fail before loading (45.382131ms)
+[
+  {
+    policy: 'learning',
+    shock: true,
+    visits: 553,
+    affected: 73,
+    share: 0.13200723327305605,
+    negative: 70
+  },
+  {
+    policy: 'utility',
+    shock: true,
+    visits: 535,
+    affected: 77,
+    share: 0.14392523364485982,
+    negative: 0
+  },
+  {
+    policy: 'learning',
+    shock: false,
+    visits: 543,
+    affected: 244,
+    share: 0.44935543278084716,
+    negative: 20
+  }
+]
+{ initial: 0.7126643318717834, trust: 1, count: 6, forwarded: 0.7 }
+✔ 3 shop supply shock compared to no bandit and unchanged world (4045.313523ms)
+✔ 4 repeated contacts form ties and information is relayed (1.588655ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6083.660603

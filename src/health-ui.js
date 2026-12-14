@@ -42,22 +42,25 @@ const key = [
   ["Susceptible", palette.S],
   ["Exposed", palette.E],
   ["Infectious", palette.I],
+  ["Hospital", palette.H],
   ["Recovered", palette.R],
-  ["Dead · records", palette.D],
+  ["Dead", palette.D],
 ];
 const fmt = (n) =>
   n == null ? "—" : Number(n.toFixed(2)).toLocaleString("en-US");
 function chart(title, rows, items, marks = []) {
   const timed = rows[0].minute != null;
   const stamp = (r) =>
-    timed
-      ? "D" +
-        (1 + Math.floor(r.minute / 1440)) +
-        " " +
-        String(Math.floor((r.minute % 1440) / 60)).padStart(2, "0") +
-        ":" +
-        String(Math.floor(r.minute % 60)).padStart(2, "0")
-      : "D" + r.day;
+    r.elapsed != null
+      ? fmt(r.elapsed) + " d"
+      : timed
+        ? "D" +
+          (1 + Math.floor(r.minute / 1440)) +
+          " " +
+          String(Math.floor((r.minute % 1440) / 60)).padStart(2, "0") +
+          ":" +
+          String(Math.floor(r.minute % 60)).padStart(2, "0")
+        : "D" + r.day;
   const max = Math.max(
     1,
     ...rows.flatMap((r) => items.map(([k]) => r[k] ?? 0)),
@@ -67,8 +70,11 @@ function chart(title, rows, items, marks = []) {
         ? 180
         : timed
           ? 34 +
-            (270 * (rows[i].minute - rows[0].minute)) /
-              (rows.at(-1).minute - rows[0].minute)
+            (270 *
+              (rows[i].minute -
+                (rows[0].elapsed != null ? 360 : rows[0].minute))) /
+              (rows.at(-1).minute -
+                (rows[0].elapsed != null ? 360 : rows[0].minute))
           : 34 + (270 * i) / (rows.length - 1),
     y = (v) => 97 - (83 * v) / max;
   const label = (x, y, s, anchor = "end") =>
@@ -86,8 +92,16 @@ function chart(title, rows, items, marks = []) {
     label(29, 17, fmt(max)) +
     label(29, 99, 0);
   for (const i of new Set([0, rows.length - 1]))
-    svg += label(x(i), 113, stamp(rows[i]), "middle");
-  const start = timed ? rows[0].minute : (rows[0].day - 1) * 1440,
+    if (rows[0].elapsed == null || i === rows.length - 1)
+      svg += label(x(i), 113, stamp(rows[i]), "middle");
+  if (rows[0].elapsed != null && rows.length > 1)
+    svg += label(34, 113, "0 d", "middle");
+  const start =
+      rows[0].elapsed != null
+        ? 360
+        : timed
+          ? rows[0].minute
+          : (rows[0].day - 1) * 1440,
     last = timed ? rows.at(-1).minute : rows.at(-1).day * 1440;
   for (const e of marks) {
     if (e.minute < start || e.minute > last) continue;
@@ -384,6 +398,9 @@ export function healthPanel(tab, w, fast) {
   $("fastHealth").hidden = !fast || !d;
   $("healthCSV").disabled = $("healthJSON").disabled = !d;
   if (!d) {
+    $("headline").textContent =
+      "Ready · choose settings and press Start Simulation.";
+    $("main7").replaceChildren();
     $("dashboard").dataset.tick = w.tick;
     $("dashboard").innerHTML =
       '<p class="note">No disease introduced. Choose Introduce now to select residents by seed. Use Run headless for faster simulation. The island keeps running after the last recovery.</p>';
@@ -399,6 +416,84 @@ export function healthPanel(tab, w, fast) {
   const marks =
     w.air?.log.filter((e) => ["start", "stop"].includes(e.type)) ?? [];
   const plot = (title, values, items) => chart(title, values, items, marks);
+  const sum = (k) => rows.reduce((v, r) => v + (r[k] ?? 0), 0);
+  $("headline").innerHTML =
+    cards([
+      ["On island", x.alive],
+      ["New today", last.newInfections],
+      ["Infected now", x.current],
+      ["Ever infected", x.ever],
+      ["In hospital", x.inpatients],
+      ["Deaths", x.dead],
+      ["Immune %", x.immuneShare == null ? null : 100 * x.immuneShare],
+      ["Vaccinated %", x.coverage == null ? null : 100 * x.coverage],
+    ]) +
+    '<p class="note">' +
+    (d.target ? "Nominal R₀ " + fmt(d.target.r0) : "Manual introduction") +
+    " · " +
+    fmt((w.minute - 360) / 1440) +
+    " days elapsed · " +
+    (w.tick === w.untilTick ? "Run complete" : "Day " + last.day) +
+    "</p>";
+  const movement = w.air ? days(w) : [];
+  const series = rows.map((r) => ({
+    ...movement.find((t) => t.day === r.day),
+    ...r,
+    minute: r.through,
+    elapsed: (r.through - 360) / 1440,
+    present: r.alive,
+    local: r.local ?? r.newInfections - r.imports,
+    initialCases: r.initialCases ?? r.imports,
+    external: r.external ?? 0,
+    arrivals: movement.find((t) => t.day === r.day)?.arrivals ?? 0,
+    departures: movement.find((t) => t.day === r.day)?.departures ?? 0,
+  }));
+  const points = (title, items) => {
+    const data =
+      title === "Epidemic dynamics"
+        ? [
+            ...d.timeline.filter((r) => r.minute < w.minute),
+            { ...x, minute: w.minute },
+          ].map((r) => ({ ...r, elapsed: (r.minute - 360) / 1440 }))
+        : series;
+    return chart(title + " · people", data, items, marks);
+  };
+  $("main7").dataset.tick = w.tick;
+  $("main7").innerHTML =
+    '<h3>Simulation results</h3><p class="note">Days since start · daily totals reset at midnight. First and current days may be partial. ' +
+    marks
+      .map((m) =>
+        esc(m.name + " " + m.type + " D" + (1 + Math.floor(m.minute / 1440))),
+      )
+      .join(" · ") +
+    "</p>" +
+    points("Daily new infections", [
+      ["newInfections", "Total", "#eee"],
+      ["local", "Local", "#ff846b"],
+      ["external", "Imported", "#67dfcb"],
+      ["initialCases", "Seeded", "#c7aaff"],
+    ]) +
+    points("Epidemic dynamics", stocks) +
+    points("Hospitalizations", [
+      ["inpatients", "In hospital", "#c495ff"],
+      ["admissions", "New", "#66dec9"],
+    ]) +
+    pair("Severe now", x.severe) +
+    pair(
+      "Admissions today / total",
+      last.admissions + " / " + sum("admissions"),
+    ) +
+    pair("Discharged today", last.discharges) +
+    pair("Deaths in hospital · total", sum("inpatientDeaths")) +
+    points("Deaths", [
+      ["deaths", "Daily", "#ff916e"],
+      ["dead", "Total", "#ddd"],
+    ]) +
+    points("Population movement", [
+      ["arrivals", "Arrivals", "#62eac5"],
+      ["departures", "Departures", "#ff9f72"],
+      ["present", "On island", "#7ab8ff"],
+    ]);
   const top =
     cards(
       w.air
@@ -478,7 +573,8 @@ export function healthPanel(tab, w, fast) {
           ],
         )
       : "");
-  if (fast) $("fastHealth").innerHTML = top;
+  if (fast)
+    $("fastHealth").innerHTML = $("headline").innerHTML + $("main7").innerHTML;
   if (tab !== "health") return;
   $("dashboard").dataset.tick = w.tick;
   $("dashboard").innerHTML =

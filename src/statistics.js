@@ -6,7 +6,7 @@ import { randomStream } from "./model/random.js";
 import { Simulation, stepMinutes } from "./model/engine.js";
 import { activityCounts } from "./observation.js";
 export { activityCounts };
-export const version = "0.6.0";
+export const version = "0.7.0";
 export function snapshot(w, id = w.meta.id + "-" + w.seed + "-" + w.tick) {
   const { agents, random, pairs, ...world } = w;
   return structuredClone({
@@ -36,6 +36,7 @@ export function restore(input) {
     typeof input === "string" ? JSON.parse(input) : structuredClone(input);
   check(
     (s?.modelVersion === version ||
+      s?.modelVersion === "0.6.0" ||
       s?.modelVersion === "0.5.0" ||
       s?.modelVersion === "0.4.0" ||
       (s?.modelVersion === "0.3.0" && !s.island)) &&

@@ -1,0 +1,126 @@
+{
+  day: 1,
+  present: 127,
+  arrivals: 36,
+  departures: 9,
+  balance: 0,
+  visitorsOnIsland: 36,
+  absent: 9
+}
+{
+  day: 2,
+  present: 127,
+  arrivals: 72,
+  departures: 45,
+  balance: 0,
+  visitorsOnIsland: 29,
+  absent: 2
+}
+{
+  day: 3,
+  present: 127,
+  arrivals: 106,
+  departures: 79,
+  balance: 0,
+  visitorsOnIsland: 34,
+  absent: 7
+}
+{
+  day: 4,
+  present: 126,
+  arrivals: 140,
+  departures: 114,
+  balance: 0,
+  visitorsOnIsland: 29,
+  absent: 3
+}
+{
+  day: 5,
+  present: 126,
+  arrivals: 174,
+  departures: 148,
+  balance: 0,
+  visitorsOnIsland: 33,
+  absent: 7
+}
+{
+  day: 6,
+  present: 122,
+  arrivals: 206,
+  departures: 184,
+  balance: 0,
+  visitorsOnIsland: 25,
+  absent: 3
+}
+{
+  day: 7,
+  present: 125,
+  arrivals: 241,
+  departures: 216,
+  balance: 0,
+  visitorsOnIsland: 34,
+  absent: 9
+}
+{
+  day: 8,
+  present: 123,
+  arrivals: 274,
+  departures: 251,
+  balance: 0,
+  visitorsOnIsland: 26,
+  absent: 3
+}
+{
+  day: 9,
+  present: 124,
+  arrivals: 308,
+  departures: 284,
+  balance: 0,
+  visitorsOnIsland: 33,
+  absent: 9
+}
+{
+  day: 10,
+  present: 122,
+  arrivals: 342,
+  departures: 320,
+  balance: 0,
+  visitorsOnIsland: 25,
+  absent: 3
+}
+{
+  day: 11,
+  present: 124,
+  arrivals: 378,
+  departures: 354,
+  balance: 0,
+  visitorsOnIsland: 33,
+  absent: 9
+}
+{
+  day: 12,
+  present: 125,
+  arrivals: 414,
+  departures: 389,
+  balance: 0,
+  visitorsOnIsland: 28,
+  absent: 3
+}
+{
+  day: 13,
+  present: 125,
+  arrivals: 449,
+  departures: 424,
+  balance: 0,
+  visitorsOnIsland: 33,
+  absent: 8
+}
+{
+  day: 14,
+  present: 124,
+  arrivals: 484,
+  departures: 460,
+  balance: 0,
+  visitorsOnIsland: 27,
+  absent: 3
+}

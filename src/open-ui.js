@@ -35,7 +35,21 @@ const stamp = (t) =>
         .map((n) => String(n).padStart(2, "0"))
         .join(":");
 function parameters() {
+  const t = presets[$("preset6").value];
+  $("severe7").value = +(100 * t.symptoms * t.moderate * t.severe).toFixed(4);
+  $("ifr7").value = +(
+    100 *
+    t.symptoms *
+    t.moderate *
+    t.severe *
+    t.critical *
+    t.fatal
+  ).toFixed(2);
   $("parameters6").innerHTML = Object.entries(presets[$("preset6").value])
+    .filter(
+      ([k]) =>
+        !["latent", "infectious", "chance", "severe", "fatal"].includes(k),
+    )
     .map(([k, value]) => {
       if (k === "waning")
         return (
@@ -133,25 +147,35 @@ function read(prefix, policy) {
   return policy;
 }
 function spec() {
-  if (!$("basic").checkValidity() || !$("parameters6").checkValidity())
+  if (
+    !$("extra").checkValidity() ||
+    !$("basic").checkValidity() ||
+    !$("parameters6").checkValidity()
+  )
     throw Error("Check ranges in Settings, including advanced assumptions.");
   const disease = {};
   for (const key in names)
-    disease[key] =
-      key === "waning"
-        ? $("p-waning").checked
-        : key === "symptoms"
-          ? Number((1 - num("p-symptoms")).toPrecision(15))
-          : num("p-" + key);
-  const settings = { disease, external: $("external6").value };
-  for (const k of [
-    "population",
-    "flights",
-    "seats",
-    "seed",
-    "initial",
-    "hours",
-  ])
+    if ($("p-" + key))
+      disease[key] =
+        key === "waning"
+          ? $("p-waning").checked
+          : key === "symptoms"
+            ? Number((1 - num("p-symptoms")).toPrecision(15))
+            : num("p-" + key);
+  Object.assign(disease, {
+    r0: num("r0"),
+    latent: Math.round(num("latent7") * 1440),
+    infectious: Math.round(num("infectious7") * 1440),
+    severeShare: num("severe7") / 100,
+    ifr: num("ifr7") / 100,
+  });
+  const settings = {
+    hours: num("duration7") * 24,
+    stayDays: num("stayDays6"),
+    disease,
+    external: $("external6").value,
+  };
+  for (const k of ["population", "flights", "seats", "seed", "initial"])
     settings[k] = num(k + "6");
   if (settings.initial > settings.population)
     throw Error("Initial exposures exceed the population.");
@@ -225,6 +249,9 @@ export function setupOpen(world, launch, download, refresh) {
   resetOpen(world());
   parameters();
   $("preset6").onchange = parameters;
+  $("rSlider").oninput = () => ($("r0").value = $("rSlider").value);
+  $("r0").oninput = () => ($("rSlider").value = $("r0").value);
+  $("extra").onsubmit = (e) => e.preventDefault();
   $("basic").onsubmit = $("parameters6").onsubmit = (e) => e.preventDefault();
   for (const id of ["policies6", "arms6"])
     $(id).oninput = (e) => {
@@ -232,6 +259,7 @@ export function setupOpen(world, launch, download, refresh) {
         e.target.previousElementSibling.value = e.target.value + "%";
     };
   function apply(live) {
+    $("error7").textContent = "";
     try {
       const policies = read("live", structuredClone(defaults));
       if (live) {
@@ -240,7 +268,7 @@ export function setupOpen(world, launch, download, refresh) {
         refresh();
       } else launch(experiment({ ...spec(), policies }));
     } catch (e) {
-      $("message6").textContent = e.message;
+      $("error7").textContent = e.message;
     }
   }
   $("launch6").onclick = () => apply(false);
@@ -355,13 +383,13 @@ export function openPanel(tab, w) {
     $("spec6").textContent =
       num("population6") +
       " people · " +
-      num("hours6") +
+      num("duration7") * 24 +
       " h · " +
       num("flights6") +
       " flights/day · first seed " +
       num("seed6");
   }
-  if (tab === "setup") {
+  if (tab === "health") {
     $("status6").innerHTML = !s
       ? "Closed island. Start a new run."
       : "<h3>Current island · " +

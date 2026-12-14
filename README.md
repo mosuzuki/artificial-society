@@ -1,3 +1,13 @@
+# Artificial Society Laboratory 0.7
+
+[公開アプリ](https://mosuzuki.github.io/artificial-society/) の **Epidemic Simulation** を開き、Nominal R₀ と日数などを設定し **Start Simulation** を押す。同じ画面の上部に現在の8指標、下に5グラフが表示される。開始すると設定欄は閉じる。再度開くと次回の条件を編集できる。進行中の介入変更だけは Apply policies now で反映できる。Reset は既定条件の未導入世界に戻して一時停止する。
+
+グラフの横軸は開始後の日数。初日は06時開始で日別集計は0時区切り。入院の内訳は Hospitalizations の下、従来の追加導入・研究データ・反復は Secondary Analytics にある。World の地図下で入離島の実績を確認できる。以下の旧版の Settings と Health はこの画面に統合した。
+
+[疾病設定](DISEASE_MODEL.md) · [病院](HEALTH_SYSTEM.md) · [航空便](AIR_TRANSPORT.md) · [試験](VALIDATION.md)
+
+---
+
 # Artificial Society Laboratory · 0.6.0
 
 [島を開く](https://mosuzuki.github.io/artificial-society/) · [航空交通](AIR_TRANSPORT.md) · [開放人口](POPULATION_DYNAMICS.md) · [介入](INTERVENTION_MODEL.md) · [検証](VALIDATION.md)

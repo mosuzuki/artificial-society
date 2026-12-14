@@ -766,3 +766,160 @@ th:first-child {
     font-size: 12px;
   }
 }
+#flows {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  padding: 10px;
+  background: #112934;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+#flows b {
+  display: block;
+  color: var(--mint);
+  font-size: 18px;
+}
+.primaryNav button {
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 10px 2px;
+}
+.primaryNav button:nth-child(2),
+.primaryNav button:nth-child(4) {
+  flex: 1.45;
+}
+.researchNav {
+  display: flex;
+  flex-wrap: wrap;
+}
+.researchNav button {
+  min-width: 50px;
+}
+#headline .healthmetrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+#headline .healthmetrics div {
+  padding: 8px 5px;
+}
+#headline small {
+  display: block;
+  min-height: 34px;
+}
+#headline b {
+  color: var(--mint);
+}
+.control7 {
+  margin: 12px 0;
+}
+#launch6 {
+  flex: 1;
+}
+#main7 .chart {
+  margin: 10px 0;
+}
+#mapInfo {
+  position: absolute;
+  z-index: 5;
+  bottom: 45px;
+  left: 12px;
+  background: #112534;
+  color: var(--mint);
+}
+#setup {
+  padding: 8px 0;
+}
+#setup summary,
+#secondary summary {
+  font-weight: 650;
+  color: var(--mint);
+}
+.rzero,
+.wide {
+  grid-column: 1/-1;
+}
+.rzero {
+  grid-template-columns: 1fr 95px;
+  align-items: center;
+  font-size: 15px;
+}
+#rSlider {
+  grid-column: 1/-1;
+  accent-color: var(--mint);
+  cursor: pointer;
+  padding: 0;
+}
+.policy:not(:has(input[type="checkbox"]:checked))
+  :is(.rate, .row label:last-child) {
+  display: none;
+}
+#error7 {
+  color: #ffa882;
+}
+@media (min-width: 950px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) clamp(420px, 36vw, 560px);
+  }
+}
+@media (max-width: 950px) {
+  #flows {
+    grid-template-columns: repeat(4, 1fr);
+    font-size: 10px;
+    gap: 3px;
+    padding: 4px;
+  }
+  #flows b {
+    font-size: 14px;
+  }
+  #stats,
+  .speedLabel {
+    display: none;
+  }
+  .researchNav button {
+    font-size: 10px;
+    min-width: 45px;
+  }
+  .primaryNav button {
+    font-size: 11px;
+  }
+  .scroll {
+    padding: 8px;
+  }
+}
+.pin7.clinic {
+  background: #653fa2;
+  z-index: 4;
+  color: white;
+}
+.pin7.plane {
+  transform: translate(-45%, -200%);
+  background: #123b49;
+  z-index: 4;
+  color: #80fff1;
+}
+#headline small {
+  min-height: 18px;
+}
+#health h2 {
+  margin-top: 0;
+}
+#main7 h3 {
+  margin-top: 10px;
+}
+#health .control7 {
+  position: sticky;
+  top: -2px;
+  background: var(--panel);
+  z-index: 2;
+  padding: 4px 0;
+}
+@media (max-width: 520px) {
+  #headline small {
+    min-height: 34px;
+  }
+  .pin7 {
+    font-size: 10px;
+  }
+}

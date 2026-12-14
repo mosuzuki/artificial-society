@@ -89,10 +89,32 @@ export function introduce(w, n = 5, settings = {}, seed = w.seed) {
   if (!Number.isSafeInteger(n) || n < (w.air ? 0 : 1) || n > pool.length)
     throw RangeError("Choose 1 to " + pool.length + " susceptible residents");
   if (!w.epidemic) {
-    const p = { ...profile, ...settings };
+    const { r0, severeShare, ifr, ...options } = settings;
+    const p = { ...profile, ...options };
+    const target = r0 === undefined ? null : { r0, severeShare, ifr };
+    if (target) {
+      if (
+        ![r0, severeShare, ifr].every(Number.isFinite) ||
+        r0 < 0 ||
+        r0 > 30 ||
+        !Number.isInteger(r0 * 10) ||
+        ifr < 0 ||
+        ifr > severeShare ||
+        severeShare > p.symptoms ||
+        p.incubation >= p.latent + p.infectious
+      )
+        throw Error(
+          "Require IFR ≤ severe ≤ symptomatic share and onset before recovery.",
+        );
+      p.chance = -Math.expm1(
+        (Math.log1p(-r0 / 60) * 720) / (30 * p.infectious),
+      );
+    }
     validate(p);
     w.epidemic = {
       model: "fictional-1",
+      target,
+      baseBeds: p.beds,
       profile: p,
       active: 0,
       bedsUsed: 0,
@@ -145,9 +167,16 @@ function infect(
     p = d.profile,
     now = w.minute;
   const jitter = (t) => Math.max(1, Math.round(t * (0.75 + 0.5 * rand())));
-  const onset = rand() < p.symptoms ? now + jitter(p.incubation) : null;
+  let onset = rand() < p.symptoms ? now + jitter(p.incubation) : null;
   const begin = now + jitter(p.latent);
   const end = begin + jitter(p.infectious);
+  let course;
+  if (d.target) {
+    const u = rand();
+    course = { severe: u < d.target.severeShare, fatal: u < d.target.ifr };
+    onset =
+      u < p.symptoms ? Math.min(now + jitter(p.incubation), end - 1) : null;
+  }
   if (d.active++ === 0) d.waves.push({ start: now, end: null });
   h.infection = "E";
   h.episodes.push({
@@ -160,6 +189,11 @@ function infect(
     death: null,
   });
   h.due = { begin, end, onset, assess: null };
+  if (course) {
+    h.course = course;
+    if (course.severe)
+      h.due.hospital = Math.min(end - 1, onset + Math.floor((end - onset) / 2));
+  }
   if (w.air) {
     recordCase(w, origin);
     const row = d.days.at(-1);
@@ -175,7 +209,9 @@ function outcome(w, a, rand, reportRandom) {
     episode = h.episodes.at(-1);
   d.active--;
   delete h.due;
-  const died = h.clinical === "critical" && rand() < d.profile.fatal;
+  const died = h.course
+    ? h.course.fatal
+    : h.clinical === "critical" && rand() < d.profile.fatal;
   release(w, a, died);
   if (died) {
     episode.death = h.death = w.minute;
@@ -234,12 +270,22 @@ function advance(w, a, rand, reportRandom) {
     notice(w, a, "symptoms");
     due.assess = t + Math.max(1, Math.floor((due.end - t) / 4));
   }
+  if (t === due.hospital) {
+    h.clinical = "severe";
+    event(w, a, "severe");
+    notice(w, a, "symptoms");
+    due.assess = null;
+    if (h.course.fatal || rand() < p.critical) {
+      h.clinical = "critical";
+      event(w, a, "critical");
+    }
+  }
   if (t === due.assess) {
     const next = { mild: "moderate", moderate: "severe", severe: "critical" }[
       h.clinical
     ];
     due.assess = null;
-    if (next && rand() < p[next]) {
+    if (next && !(h.course && next === "severe") && rand() < p[next]) {
       h.clinical = next;
       event(w, a, next);
       notice(w, a, "symptoms");

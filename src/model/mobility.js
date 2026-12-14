@@ -490,7 +490,7 @@ export function retime(w, changes) {
 }
 
 // Release actual occupancy without completing or crediting an unfinished trip.
-export function retireResident(w, a) {
+export function retireResident(w, a, reason = "death") {
   if (a.mode === "stay" || a.mode === "enter") a.goal.occupancy--;
   if (a.mode === "bus") {
     const bus = w.transit.buses.find((b) => b.id === a.trip.vehicle);
@@ -503,14 +503,14 @@ export function retireResident(w, a) {
       end: w.minute,
       duration: w.minute - a.trip.start,
       success: false,
-      interrupted: "death",
+      interrupted: reason,
       mode: a.trip.vehicle == null ? "walk" : "bus",
     };
     keep(w, w.transit.trips, t);
     append(a.transport.history, t, 96);
   }
   Object.assign(a, {
-    mode: "dead",
+    mode: reason === "death" ? "dead" : "stay",
     seat: null,
     room: null,
     trip: null,

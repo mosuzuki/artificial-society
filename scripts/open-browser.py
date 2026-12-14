@@ -26,6 +26,9 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         with page.expect_download() as cap:
             page.click(button)
         return cap.value.path().read_text()
+    page.locator(".maptag",has_text="Airport").first.click()
+    page.wait_for_selector("#mapInfo:has-text('Airport today')")
+    page.click("#mapInfo")
     page.click("#zoom6")
     page.wait_for_selector('canvas[data-flight]')
     page.click("#pause")
@@ -39,32 +42,44 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     print("Performance",perf,flush=True)
     if os.getenv("SHOT"):
         page.screenshot(path=os.environ["SHOT"]+"-airport.png")
-    tab("setup")
-    for k,v in dict(population=60,initial=3,hours=3,seats=8,flights=2).items():
+    tab("health")
+    assert page.input_value("#r0")=="2.5"
+    page.fill("#r0","30")
+    assert page.input_value("#rSlider")=="30"
+    page.locator("#rSlider").press("Home")
+    assert page.input_value("#r0")=="0"
+    page.fill("#duration7","1")
+    page.click("#advanced6 summary")
+    for k,v in dict(population=60,initial=3,seats=8,flights=2).items():
         page.fill("#"+k+"6",str(v))
     page.select_option("#preset6","mild")
     assert page.input_value("#p-symptoms")=="0.6"
     page.check("#live-vaccine-on")
     page.click("#launch6")
     page.wait_for_selector('canvas[data-layer="health"]')
-    page.wait_for_selector("#dashboard .chart")
+    page.wait_for_selector("#main7 .chart")
+    page.click("#pause7")
+    page.click(".pin7.clinic")
+    page.wait_for_selector("#mapInfo:has-text('inpatients')")
+    page.click("#mapInfo")
+    page.click("#pause7")
     page.click("#healthFast")
-    page.wait_for_function('document.querySelector("#dashboard").dataset.tick==="360"')
+    page.wait_for_function('document.querySelector("#dashboard").dataset.tick==="2880"')
     assert page.inner_text("#pause")=="Resume"
     page.click("#healthFast")
-    page.wait_for_selector('canvas[data-tick="360"][data-flight="offshore"]')
-    assert page.locator("#dashboard svg").count()==8
+    page.wait_for_selector('canvas[data-tick="2880"][data-flight="offshore"]')
+    assert page.locator("#main7 svg").count()==5
     if os.getenv("SHOT"):
         page.locator(".scroll").evaluate("(e)=>e.scrollTop=0"); page.screenshot(path=os.environ["SHOT"]+"-health.png")
-    cards=page.locator('#dashboard .healthmetrics b').all_text_contents()
-    tab("setup")
+    cards=page.locator('#headline .healthmetrics b').all_text_contents()
+    page.click("#setup > summary")
     page.check("#live-border-on")
     page.click("#apply6")
     page.wait_for_selector("#message6:has-text('Applied')")
     tab("methods")
     data=json.loads(download("#saveJSON"))
     x=data["rows"][0]["outcomes"]
-    assert x["doses"]==36 and x["arrivals"]==8 and x["balance"]==0 and x["departures"]>0
+    assert x["doses"]==36 and x["arrivals"]==16 and x["local"]==0 and x["balance"]==0 and x["departures"]>0
     assert int(cards[0])==x["present"] and int(cards[2])==x["current"]
     assert any(e["type"]=="live" for e in data["rows"][0]["log"])
     page.select_option("#data6","movements")
@@ -85,11 +100,18 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     assert len(study["rows"])==5 and len(download("#compCSV").splitlines())==6
     assert study["rows"][0]["doses"]==0 and study["rows"][3]["doses"]==36
     page.set_viewport_size({"width":390,"height":844})
-    for screen in ["scenarios","island","setup","health","methods"]:
+    for screen in ["scenarios","island","health","methods"]:
         tab(screen)
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),screen
+    tab("health")
+    page.click("#reset7")
+    page.wait_for_selector("#headline:has-text('Ready')")
+    assert page.input_value("#r0")=="2.5"
+    page.click("#pause7")
+    page.wait_for_function("Number(document.querySelector('canvas').dataset.tick)>0")
+    page.click("#pause7")
     assert not page.inner_text("#error"),page.inner_text("#error")
     assert not errors,errors
-    perf.update({"outcomes":x,"restoreMatched":True,"tick":360,"charts":8,"arms":len(study["rows"]),"mobileWidth":390})
+    perf.update({"outcomes":x,"restoreMatched":True,"tick":2880,"charts":5,"arms":len(study["rows"]),"mobileWidth":390})
     print("RESULT",json.dumps(perf),flush=True)
     browser.close()

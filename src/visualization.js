@@ -315,6 +315,7 @@ export function createView(view, onSelect) {
       obj.material?.dispose();
       obj.dispose?.();
     });
+    detail = null;
     map.clear();
     labels.forEach((el) => el.remove());
     g = world.island;
@@ -326,6 +327,7 @@ export function createView(view, onSelect) {
       el.textContent = z.name;
       el.title = "Zoom to " + z.name;
       el.onclick = () => {
+        if (z.id === g.airport?.district) detail = "airport";
         cx = z.x;
         cz = z.z;
         dist = 480 * g.scale;
@@ -414,6 +416,21 @@ export function createView(view, onSelect) {
   };
   canvas.oncontextmenu = (e) => e.preventDefault();
   canvas.onpointercancel = () => (down = null);
+  const info = document.getElementById("mapInfo");
+  const pins = ["clinic", "plane"].map((kind) => {
+    const button = document.createElement("button");
+    button.className = "maptag pin7 " + kind;
+    button.onclick = () => {
+      detail = kind;
+    };
+    view.append(button);
+    return button;
+  });
+  let detail = null;
+  info.onclick = () => {
+    detail = null;
+    info.hidden = true;
+  };
   canvas.onpointerup = (e) => {
     down = null;
     if (dragged || !mesh) return;
@@ -426,6 +443,25 @@ export function createView(view, onSelect) {
       ),
       camera,
     );
+    if (plane.visible && ray.intersectObject(plane, true).length) {
+      detail = "plane";
+      return;
+    }
+    for (const b of g.places.filter((b) =>
+      ["clinic", "airport"].includes(b.kind),
+    )) {
+      const hit = ray.ray.intersectBox(
+        new T.Box3(
+          new T.Vector3(b.x - b.width / 2, 0, b.z - b.depth / 2),
+          new T.Vector3(b.x + b.width / 2, b.height, b.z + b.depth / 2),
+        ),
+        new T.Vector3(),
+      );
+      if (hit) {
+        detail = b.kind;
+        return;
+      }
+    }
     mesh.computeBoundingSphere();
     const hit = ray.intersectObject(mesh)[0];
     if (hit) onSelect(hit.instanceId);
@@ -478,11 +514,12 @@ export function createView(view, onSelect) {
     renderer.domElement.dataset.flight = p?.status ?? "closed";
     art.walls.visible = art.roofs.visible = !cut;
     for (const b of agents) {
-      if (b.away || b.mode === "dead") {
+      if (b.away || (b.mode === "dead" && !options.health)) {
         instance(mesh, b.i, b.x, -100, b.z, 0, 0, 0, 0x9da7af);
         continue;
       }
-      const h = cut || b.mode !== "stay" ? 1 : b.goal.height + 1;
+      const h =
+        cut || (b.mode !== "stay" && b.mode !== "dead") ? 1 : b.goal.height + 1;
       instance(
         mesh,
         b.i,
@@ -606,6 +643,53 @@ export function createView(view, onSelect) {
     sun.intensity =
       0.65 +
       Math.max(0, Math.sin((((minute % 1440) / 60 - 6) * Math.PI) / 12)) * 1.15;
+    const hospital = g.places.find((b) => b.kind === "clinic");
+    for (const [i, site] of [hospital, plane.visible ? p : null].entries()) {
+      const pin = pins[i];
+      pin.hidden = true;
+      if (!site || (!i && !w.epidemic)) continue;
+      vec.set(site.x, i ? p.y + 8 : site.height + 10, site.z).project(camera);
+      if (Math.abs(vec.x) > 0.88 || Math.abs(vec.y) > 0.86 || vec.z > 1)
+        continue;
+      pin.hidden = false;
+      pin.style.left = (vec.x * 0.5 + 0.5) * 100 + "%";
+      pin.style.top = (-vec.y * 0.5 + 0.5) * 100 + "%";
+      pin.textContent = i
+        ? "✈ " +
+          (minute < p.arrival
+            ? "In"
+            : minute < p.departure - 4
+              ? "Parked"
+              : "Out") +
+          " · " +
+          p.passengers.length
+        : "✚ Hospital · " + w.epidemic.bedsUsed;
+    }
+    if (detail === "plane" && !plane.visible) detail = null;
+    info.hidden = !detail;
+    const day = w.air?.daily.at(-1);
+    if (detail)
+      info.textContent =
+        (detail === "plane"
+          ? "AS " +
+            p.flightId +
+            " · " +
+            (minute < p.arrival
+              ? "Arrival"
+              : minute < p.departure - 4
+                ? "Arrived · parked"
+                : "Departure") +
+            " · " +
+            p.passengers.length +
+            " aboard"
+          : detail === "airport"
+            ? "Airport today · " +
+              day.arrivals +
+              " in / " +
+              day.departures +
+              " out"
+            : "Hospital · " + (w.epidemic?.bedsUsed ?? 0) + " inpatients") +
+        " ×";
     renderer.render(scene, camera);
     renderer.domElement.dataset.tick = w.tick;
     renderer.domElement.dataset.layer = options.health ? "health" : "activity";
@@ -613,6 +697,7 @@ export function createView(view, onSelect) {
       vec.set(zone.x, 15, zone.z).project(camera);
       const el = labels[i];
       el.hidden =
+        (i === 0 && w.epidemic && !pins[0].hidden) ||
         dist < g.radius * 0.85 ||
         Math.abs(vec.x) > 0.85 ||
         Math.abs(vec.y) > 0.86 ||

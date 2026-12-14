@@ -78,7 +78,7 @@ function person(a, w, resident) {
       : "") +
     pair(
       a.mode === "dead" ? "Last goal" : a.route.length ? "Travelling to" : "At",
-      a.act + " · " + a.goal.id,
+      (a.disease?.admitted ? "hospital" : a.act) + " · " + a.goal.id,
     ) +
     pair("Home / work", a.home.id + " / " + a.work.id) +
     pair("Position", [a.x, a.y, a.z].map(num).join(", ")) +

@@ -19,12 +19,13 @@
         </svg>
         <div>
           <h1>Artificial Society Laboratory</h1>
-          <small>MODEL 0.6 · OPEN ISLAND</small>
+          <small>MODEL 0.7 · OPEN ISLAND</small>
         </div>
       </div>
       <div class="row">
         <strong id="clock"></strong>
         <button id="pause" class="primary">Pause</button
+        ><span class="speedLabel">Simulation speed</span
         ><select id="speed" aria-label="Playback speed">
           <option value="1">1×</option>
           <option value="5" selected>5×</option>
@@ -47,28 +48,30 @@
           </div>
           <div id="healthKey" hidden></div>
           <div id="fastHealth" hidden></div>
+          <button id="mapInfo" hidden></button>
           <div id="tip">
             Drag to orbit · Shift-drag to pan · Click a district to zoom
           </div>
         </div>
+        <div id="flows"></div>
         <div id="stats"></div>
       </section>
       <aside>
         <nav class="primaryNav">
-          <button data-tab="island" class="on">World</button
-          ><button data-tab="setup">Settings</button
-          ><button data-tab="health">Health</button
-          ><button data-tab="scenarios">Compare</button
-          ><button data-tab="methods">Data</button>
+          <button data-tab="island">World</button
+          ><button data-tab="health">Epidemic Simulation</button
+          ><button data-tab="mobility">Contact &amp; Mobility</button
+          ><button data-tab="lab">Experiment Laboratory</button
+          ><button data-tab="methods">Data &amp; Methods</button>
         </nav>
         <nav class="researchNav">
-          <button data-tab="mobility">Mobility</button
-          ><button data-tab="contacts">Contacts</button
+          <button data-tab="contacts">Contacts</button
           ><button data-tab="analytics">Analytics</button
+          ><button data-tab="scenarios">Compare</button
           ><button data-tab="person">Agent</button
           ><button data-tab="monitor">Cognition</button
           ><button data-tab="social">Network</button
-          ><button data-tab="lab">Lab</button><button data-tab="ai">AI</button>
+          ><button data-tab="ai">AI</button>
         </nav>
         <div class="scroll">
           <div id="agentBar" class="row">
@@ -85,115 +88,12 @@
             ><button id="next" aria-label="Next resident">›</button
             ><button id="follow">Follow</button>
           </div>
-          <section id="setup" hidden>
-            <h2>Simulation settings</h2>
-            <p class="note">
-              Start a new island with the settings below. Save the current world
-              in Lab first if you need it later.
-            </p>
-            <form id="basic">
-              <label
-                >Residents<input
-                  id="population6"
-                  type="number"
-                  min="1"
-                  max="3000"
-                  required
-                  value="1000"
-              /></label>
-              <label
-                >Random seed<input
-                  type="number"
-                  id="seed6"
-                  min="0"
-                  max="4294967295"
-                  required
-                  value="42"
-              /></label>
-              <label
-                >Flights / day<input
-                  type="number"
-                  id="flights6"
-                  min="0"
-                  max="8"
-                  required
-                  value="3"
-              /></label>
-              <label
-                >Seats / flight<input
-                  type="number"
-                  id="seats6"
-                  min="1"
-                  max="48"
-                  required
-                  value="12"
-              /></label>
-              <label
-                >Fictional disease<select id="preset6">
-                  <option value="mild">Mild</option>
-                  <option selected value="standard">Standard</option>
-                  <option value="severe">Severe</option>
-                </select></label
-              >
-              <label
-                >Initial exposures<input
-                  id="initial6"
-                  type="number"
-                  min="0"
-                  max="3000"
-                  required
-                  value="10"
-              /></label>
-              <label
-                >Outside scenario<select id="external6">
-                  <option value="none">None</option>
-                  <option value="low">Low</option>
-                  <option value="medium" selected>Medium</option>
-                  <option value="high">High</option>
-                </select></label
-              >
-              <label
-                >Duration · hours<input
-                  id="hours6"
-                  type="number"
-                  min="1"
-                  max="336"
-                  required
-                  value="48"
-              /></label>
-            </form>
-            <details id="advanced6">
-              <summary>Advanced disease assumptions</summary>
-              <p class="note">
-                Fictional model only. Not estimates for any real disease.
-                Outside arrival scenarios use 0%, 2%, 8% and 20% respectively.
-              </p>
-              <form id="parameters6"></form>
-            </details>
-            <h3>Interventions</h3>
-            <p class="note">
-              Day 1 begins at 06:00. Subsequent days begin at midnight.
-              Vaccination is a single campaign.
-            </p>
-            <div id="policies6"></div>
-            <div class="row actions6">
-              <button class="primary" id="launch6">Start new run</button
-              ><button id="apply6">Apply policies now</button>
-            </div>
-            <p class="note">
-              Apply policies now changes only the three interventions in the
-              current open world. Past start days apply now. No recall of a
-              completed vaccination campaign.
-            </p>
-            <p id="message6" role="status"></p>
-            <div id="status6"></div>
-          </section>
           <section id="scenarios" hidden>
             <h2>Experiment comparison</h2>
             <p class="note">
               Five branches from the same initial island per repeat. Uses the
-              next run in Settings, including edited disease values. Policy
-              controls below apply only to this comparison.
+              next run in Epidemic Simulation, including edited disease values.
+              Policy controls below apply only to this comparison.
             </p>
             <div id="spec6"></div>
             <div id="arms6"></div>
@@ -240,85 +140,268 @@
             </p>
           </section>
           <section id="health" hidden>
-            <h2>Population health</h2>
-            <p class="note">
-              Fictional disease · accelerated model time · no clinical
-              calibration
-            </p>
+            <h2>Epidemic Simulation</h2>
+            <div id="headline"></div>
+            <div class="row control7">
+              <button class="primary" id="launch6">Start Simulation</button
+              ><button id="pause7">Pause</button
+              ><button id="reset7">Reset</button>
+            </div>
+            <p id="error7" role="status"></p>
+            <details id="setup" open>
+              <summary>Disease settings &amp; interventions</summary>
+              <p class="note">
+                Start replaces the island. Edits apply to the next run. Reset
+                clears the run and restores defaults.
+              </p>
+              <form id="basic">
+                <label class="rzero"
+                  >Nominal R₀<input
+                    id="r0"
+                    type="number"
+                    required
+                    min="0"
+                    max="30"
+                    step="0.1"
+                    value="2.5" /><input
+                    aria-label="Nominal R₀ slider"
+                    id="rSlider"
+                    type="range"
+                    min="0"
+                    max="30"
+                    step="0.1"
+                    value="2.5"
+                /></label>
+                <p class="note wide">
+                  Expected secondary infections in a fictional reference group
+                  of 60 susceptible contacts. Actual island transmission varies.
+                  R₀ = 0 stops local spread only.
+                </p>
+                <label
+                  >Latent period · days<input
+                    id="latent7"
+                    type="number"
+                    required
+                    value="0.08333"
+                    min="0.001"
+                    max="365"
+                    step="any" /></label
+                ><label
+                  >Infectious period · days<input
+                    id="infectious7"
+                    type="number"
+                    required
+                    value="0.5"
+                    min="0.001"
+                    max="365"
+                    step="any" /></label
+                ><label
+                  >Severe · % of infections<input
+                    id="severe7"
+                    type="number"
+                    required
+                    value="14.28"
+                    min="0"
+                    max="100"
+                    step="any" /></label
+                ><label
+                  >Infection fatality ratio · %<input
+                    id="ifr7"
+                    type="number"
+                    required
+                    value="2"
+                    min="0"
+                    max="100"
+                    step="any" /></label
+                ><label
+                  >Initial infected · people<input
+                    id="initial6"
+                    type="number"
+                    required
+                    value="10"
+                    min="0"
+                    max="3000"
+                    step="1" /></label
+                ><label
+                  >Duration · days<input
+                    id="duration7"
+                    type="number"
+                    required
+                    value="2"
+                    min="1"
+                    max="14"
+                    step="1"
+                /></label>
+                <h3 class="wide">Air travel</h3>
+                <label
+                  >Flights / day<input
+                    id="flights6"
+                    type="number"
+                    required
+                    value="3"
+                    min="0"
+                    max="8"
+                    step="1" /></label
+                ><label
+                  >People / flight<input
+                    id="seats6"
+                    type="number"
+                    required
+                    value="12"
+                    min="1"
+                    max="48"
+                    step="1" /></label
+                ><label
+                  >Average stay · days<input
+                    id="stayDays6"
+                    type="number"
+                    required
+                    value="1"
+                    min="0.1"
+                    max="30"
+                    step="0.1"
+                /></label>
+              </form>
+              <details id="advanced6">
+                <summary>Advanced settings</summary>
+                <p class="note">
+                  Fictional model only. Not estimates for any real disease.
+                  Outside arrival scenarios use 0%, 2%, 8% and 20% respectively.
+                </p>
+                <form id="extra">
+                  <label
+                    >Residents<input
+                      id="population6"
+                      type="number"
+                      required
+                      min="1"
+                      max="3000"
+                      value="1000" /></label
+                  ><label
+                    >Random seed<input
+                      id="seed6"
+                      type="number"
+                      min="0"
+                      max="4294967295"
+                      value="42"
+                      required /></label
+                  ><label
+                    >Outside scenario<select id="external6">
+                      <option value="none">None</option>
+                      <option value="low">Low</option>
+                      <option selected value="medium">Medium</option>
+                      <option value="high">High</option>
+                    </select></label
+                  ><label
+                    >Clinical preset<select id="preset6">
+                      <option value="mild">Mild</option>
+                      <option selected value="standard">Standard</option>
+                      <option value="severe">Severe</option>
+                    </select></label
+                  >
+                </form>
+                <p class="note">
+                  Preset updates severity, IFR and advanced values. Symptom
+                  onset is measured from infection. Beds expand for emergencies.
+                </p>
+                <form id="parameters6"></form>
+              </details>
+              <h3>Interventions</h3>
+              <p class="note">
+                Day 1 begins at 06:00. Subsequent days begin at midnight.
+                Vaccination is a single campaign.
+              </p>
+              <div id="policies6"></div>
+              <div class="row actions6">
+                <button id="apply6">Apply policies now</button>
+              </div>
+              <p class="note">
+                Apply policies now changes only the three interventions in the
+                current open world. Past start days apply now. No recall of a
+                completed vaccination campaign.
+              </p>
+              <p id="message6" role="status"></p>
+              <div id="status6"></div>
+            </details>
+
             <div class="row healthrow">
-              <button id="colors" aria-pressed="false">Disease colors</button
+              <button id="colors">Disease colors</button
               ><button id="healthFast">Run headless</button>
             </div>
-            <form id="entry">
-              <label
-                >New exposures<input
-                  type="number"
-                  id="imports"
-                  value="10"
-                  required
-                  min="1"
-                  max="3000"
-              /></label>
-              <button id="introduce" class="primary" type="submit">
-                Introduce now
-              </button>
-            </form>
-            <details id="profileBox">
-              <summary>Disease &amp; reporting assumptions</summary>
+            <div id="main7"></div>
+            <details id="secondary">
+              <summary>Secondary Analytics</summary>
+              <form id="entry">
+                <label
+                  >New exposures<input
+                    type="number"
+                    id="imports"
+                    value="10"
+                    required
+                    min="1"
+                    max="3000"
+                /></label>
+                <button id="introduce" class="primary" type="submit">
+                  Introduce now
+                </button>
+              </form>
+              <details id="profileBox">
+                <summary>Disease &amp; reporting assumptions</summary>
+                <p class="note">
+                  Set before first introduction. Durations in model minutes.
+                  Probabilities from 0 to 1.
+                </p>
+                <form id="profile"></form>
+              </details>
+              <p id="healthNotice" role="status"></p>
+              <div id="dashboard"></div>
+              <h3>Research tables</h3>
+              <div class="row healthrow">
+                <select id="healthTable" aria-label="Health dataset"></select
+                ><button id="healthCSV">CSV</button
+                ><button id="healthJSON">JSON</button>
+              </div>
+              <h3>Repeated experiments</h3>
               <p class="note">
-                Set before first introduction. Durations in model minutes.
-                Probabilities from 0 to 1.
+                Independent disease seeds from a copy of this island. Before
+                introduction, each run draws new initial cases. Otherwise each
+                continues the existing outbreak.
               </p>
-              <form id="profile"></form>
+              <form id="repetitions">
+                <label
+                  >Runs<input
+                    type="number"
+                    required
+                    id="nRuns"
+                    min="2"
+                    max="20"
+                    value="3" /></label
+                ><label
+                  >Hours per run<input
+                    type="number"
+                    required
+                    id="hours"
+                    min="1"
+                    max="336"
+                    value="48"
+                /></label>
+              </form>
+              <div class="row">
+                <button id="replicate">Run in worker</button
+                ><button id="cancelHealth" disabled>Cancel</button>
+              </div>
+              <p id="repNotice" role="status"></p>
+              <div id="repOutput"></div>
+              <div id="repFiles" class="row" hidden>
+                <button id="repCSV">Runs CSV</button
+                ><button id="repJSON">Full JSON</button>
+              </div>
             </details>
-            <p id="healthNotice" role="status"></p>
-            <div id="dashboard"></div>
-            <h3>Research tables</h3>
-            <div class="row healthrow">
-              <select id="healthTable" aria-label="Health dataset"></select
-              ><button id="healthCSV">CSV</button
-              ><button id="healthJSON">JSON</button>
-            </div>
-            <h3>Repeated experiments</h3>
-            <p class="note">
-              Independent disease seeds from a copy of this island. Before
-              introduction, each run draws new initial cases. Otherwise each
-              continues the existing outbreak.
-            </p>
-            <form id="repetitions">
-              <label
-                >Runs<input
-                  type="number"
-                  required
-                  id="nRuns"
-                  min="2"
-                  max="20"
-                  value="3" /></label
-              ><label
-                >Hours per run<input
-                  type="number"
-                  required
-                  id="hours"
-                  min="1"
-                  max="336"
-                  value="48"
-              /></label>
-            </form>
-            <div class="row">
-              <button id="replicate">Run in worker</button
-              ><button id="cancelHealth" disabled>Cancel</button>
-            </div>
-            <p id="repNotice" role="status"></p>
-            <div id="repOutput"></div>
-            <div id="repFiles" class="row" hidden>
-              <button id="repCSV">Runs CSV</button
-              ><button id="repJSON">Full JSON</button>
-            </div>
           </section>
           <section id="island">
             <div id="port6"></div>
             <div class="row actions6">
-              <button class="primary" id="openSetup">Set up simulation</button
+              <button class="primary" id="openSetup">Epidemic Simulation</button
               ><button id="zoom6">View airport</button>
             </div>
             <div id="islandLive"></div>
