@@ -76,7 +76,20 @@ $("pause").onclick = () => {
   $("pause").textContent = (paused = !paused) ? "Resume" : "Pause";
   updated = -Infinity;
 };
+const speed = $("speed");
+for (const rate of [50, 100, 200, 500, 1000])
+  speed.add(new Option(rate + "×", rate));
+speed.add(new Option("MAX", "max"));
+speed.title = "Target speed · MAX runs without 3D at full compute speed";
+let previousRate = speed.value;
+speed.onchange = () => {
+  if (speed.value !== "max") previousRate = speed.value;
+  if ((speed.value === "max") !== fast) $("fast").click();
+  acc = 0;
+};
 $("fast").onclick = () => {
+  speed.value = fast ? previousRate : "max";
+  acc = 0;
   $("fast").classList.toggle("on", (fast = !fast));
   $("fast").textContent = fast ? "Show 3D" : "Headless";
   if (render) $("view").querySelector("canvas").hidden = fast;
@@ -86,6 +99,7 @@ $("fast").onclick = () => {
 function replace(world) {
   $("mapInfo").hidden = true;
   $("error7").textContent = "";
+  acc = 0;
   model = world;
   resetOpen(world);
   clearAnalysis();
@@ -187,20 +201,24 @@ function update() {
   panel(tab, model.agents[selected], model, resident);
 }
 function frame(now) {
-  const dt = Math.min(0.1, (now - prev) / 1000);
+  const dt = Math.max(0, Math.min(0.1, (now - prev) / 1000));
   prev = now;
   if (!paused) {
     if (fast) {
-      const end = performance.now() + 10;
+      const end = performance.now() + 40;
       do {
         model.step();
       } while (performance.now() < end && model.tick !== model.untilTick);
     } else {
-      acc += dt * Number($("speed").value) * 3;
+      const end = performance.now() + 24;
+      acc += dt * Number(speed.value) * 3;
       while (acc >= stepMinutes) {
         model.step();
         acc -= stepMinutes;
-        if (model.tick === model.untilTick) break;
+        if (model.tick === model.untilTick || performance.now() >= end) {
+          acc %= stepMinutes;
+          break;
+        }
       }
     }
   }
@@ -223,13 +241,14 @@ function frame(now) {
       (now - updated > 650 ||
         (model.epidemic &&
           tab === "health" &&
-          !fast &&
+          Number(speed.value) <= 20 &&
           +$("dashboard").dataset.tick !== model.tick)))
   ) {
     update();
     updated = now;
   }
-  requestAnimationFrame(frame);
+  if (fast && !paused) setTimeout(() => frame(performance.now()), 0);
+  else requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 import("./visualization.js")
