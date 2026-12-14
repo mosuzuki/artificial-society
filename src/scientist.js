@@ -80,7 +80,7 @@ export function scientist(world, { truth = false } = {}) {
           !Number.isInteger(command.runs) ||
           command.runs > 10 ||
           !Number.isInteger(steps) ||
-          steps > 10000
+          steps > 365 * 2880
         )
           throw Error(
             "Requires authorized health checkpoint and bounded repeats",

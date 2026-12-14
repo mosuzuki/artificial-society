@@ -147,6 +147,7 @@ function read(prefix, policy) {
   return policy;
 }
 function spec() {
+  if (!$("duration7").reportValidity()) throw Error("Enter 1–365 whole days.");
   if (
     !$("extra").checkValidity() ||
     !$("basic").checkValidity() ||
@@ -170,7 +171,7 @@ function spec() {
     ifr: num("ifr7") / 100,
   });
   const settings = {
-    hours: num("duration7") * 24,
+    hours: $("duration7").disabled ? null : num("duration7") * 24,
     stayDays: num("stayDays6"),
     disease,
     external: $("external6").value,
@@ -233,8 +234,8 @@ function comparison(result) {
     "<h3>Completed · " +
     population +
     " people · " +
-    hours +
-    " h · seed " +
+    hours / 24 +
+    " days · seed " +
     seed +
     '</h3><p class="note">' +
     (multi ? "Median with min–max" : "Single paired run") +
@@ -339,7 +340,20 @@ export function setupOpen(world, launch, download, refresh) {
       worker = new Worker(new URL("./scenario-worker.js", import.meta.url), {
         type: "module",
       });
+      let done = 0;
       worker.onmessage = ({ data }) => {
+        if (data.day) {
+          $("compareStatus").textContent =
+            done +
+            " complete · " +
+            (5 * repeats - done) +
+            " remaining · day " +
+            data.day +
+            " / " +
+            settings.hours / 24;
+          return;
+        }
+        if (data.n) done = data.n;
         if (data.error) return finish(data.error);
         if (data.result) {
           result = data.result;
@@ -347,7 +361,13 @@ export function setupOpen(world, launch, download, refresh) {
           finish(result.rows.length + " runs complete.");
         } else
           $("compareStatus").textContent =
-            "Running " + data.n + " / " + 5 * repeats;
+            "Running " +
+            data.n +
+            " / " +
+            5 * repeats +
+            " · " +
+            (5 * repeats - data.n) +
+            " remaining";
       };
       worker.onerror = (e) => finish(e.message || "Worker failed.");
       worker.postMessage({ spec: settings, arms, repeats });
@@ -383,8 +403,10 @@ export function openPanel(tab, w) {
     $("spec6").textContent =
       num("population6") +
       " people · " +
-      num("duration7") * 24 +
-      " h · " +
+      ($("duration7").disabled
+        ? "Choose finite days"
+        : num("duration7") + " days") +
+      " · " +
       num("flights6") +
       " flights/day · first seed " +
       num("seed6");

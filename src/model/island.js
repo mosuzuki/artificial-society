@@ -381,7 +381,7 @@ export function assign(w) {
 }
 // Cache only static graph searches, never world state.
 const cache = new WeakMap();
-export function path(g, start, end, mode = "walk") {
+function shortestTree(g, start, end, mode) {
   let paths = cache.get(g);
   if (!paths) {
     paths = new Map();
@@ -410,10 +410,18 @@ export function path(g, start, end, mode = "walk") {
     }
     paths.set(key, { dist, parent });
   }
-  const { dist, parent } = paths.get(key);
-  if (!Number.isFinite(dist[end])) throw Error("No route");
+  const tree = paths.get(key);
+  if (!Number.isFinite(tree.dist[end])) throw Error("No route");
+  return tree;
+}
+// Candidate scoring only needs the distance, not a new route for every option.
+export function routeDistance(g, start, end, mode = "walk") {
+  return shortestTree(g, start, end, mode).dist[end];
+}
+export function path(g, start, end, mode = "walk") {
+  const { dist, parent } = shortestTree(g, start, end, mode);
   const steps = [];
-  for (let i = end; i !== start; ) {
+  for (let i = end; i !== start;) {
     const [prev, e] = parent[i],
       v = g.nodes[i];
     steps.push([v.x, v.z, e]);

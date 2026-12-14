@@ -1,3 +1,4 @@
+import { runDays, maxTicks } from "./duration.js";
 import { reseed } from "./model/disease.js";
 import { summary } from "./model/surveillance.js";
 import { summarize } from "./analysis.js";
@@ -165,11 +166,18 @@ export function difference(a, b) {
       : a.agents.filter(([i, , target]) => b.agents[i]?.[2] !== target).length;
   return delta;
 }
-export function trial(checkpoint, conditions, steps, index = 0, arm = "B") {
+export function trial(
+  checkpoint,
+  conditions,
+  steps,
+  index = 0,
+  arm = "B",
+  reportDay,
+) {
   if (
     !Number.isInteger(steps) ||
     steps < 1 ||
-    steps > 100000 ||
+    steps > maxTicks ||
     !Number.isInteger(index) ||
     index < 0 ||
     index > 99
@@ -181,7 +189,7 @@ export function trial(checkpoint, conditions, steps, index = 0, arm = "B") {
       : (checkpoint.rng + Math.imul(index, 2654435761)) >>> 0;
   const w = fork(checkpoint, arm + (index + 1), conditions, seed);
   const from = w.minute;
-  const output = result(w.run(steps));
+  const output = result(runDays(w, steps, reportDay));
   if (w.contacts) {
     const window = summarize(w, { from });
     output.window = {

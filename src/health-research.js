@@ -1,3 +1,4 @@
+import { runDays, maxTicks } from "./duration.js";
 import { restore, version } from "./statistics.js";
 import { daily, summary, surveillance } from "./model/surveillance.js";
 import { introduce, reseed } from "./model/disease.js";
@@ -22,6 +23,7 @@ const metadata = (w) => ({
   seed: w.seed,
   diseaseSeed: w.epidemic?.seed ?? null,
   tick: w.tick,
+  untilTick: w.untilTick ?? null,
   minute: w.minute,
   target: w.epidemic?.target ?? null,
   profile: w.epidemic?.profile ?? null,
@@ -186,6 +188,7 @@ export function replicate(
     seed = cp.epidemic?.seed ?? cp.seed,
   } = {},
   progress = () => {},
+  reportDay,
 ) {
   if (
     !Number.isInteger(runs) ||
@@ -193,7 +196,7 @@ export function replicate(
     runs > 20 ||
     !Number.isInteger(steps) ||
     steps < 1 ||
-    steps > 40320 ||
+    steps > maxTicks ||
     !Number.isInteger(seed) ||
     seed < 0 ||
     seed > 0xffffffff
@@ -208,7 +211,7 @@ export function replicate(
     w.meta.id = cp.meta.id + "-R" + (i + 1);
     w.meta.parent = cp.checkpoint;
     const start = metadata(w);
-    w.run(steps);
+    runDays(w, steps, reportDay);
     results.push({ start, through: w.minute, ...summary(w), daily: daily(w) });
     progress(i + 1);
   }

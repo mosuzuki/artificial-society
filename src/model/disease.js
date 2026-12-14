@@ -13,9 +13,9 @@ import {
 import { endContacts } from "./contact.js";
 import { retireResident } from "./mobility.js";
 export const profile = Object.freeze({
-  latent: 120,
+  latent: 4320,
   incubation: 180,
-  infectious: 720,
+  infectious: 7200,
   immuneMinutes: 4320,
   waning: true,
   chance: 0.001,
@@ -300,12 +300,12 @@ function advance(w, a, rand, reportRandom) {
   }
   care(w, a, rand, reportRandom);
 }
-export function progress(w) {
+export function progress(w, active = w.agents) {
   const d = w.epidemic;
   beginDay(w);
   const r = randomStream(d.rng),
     o = randomStream(d.reportingRng);
-  for (const a of w.agents) if (!a.away) advance(w, a, r.rand, o.rand);
+  for (const a of active) if (!a.away) advance(w, a, r.rand, o.rand);
   d.rng = r.state();
   d.reportingRng = o.state();
   publish(w);

@@ -923,3 +923,43 @@ th:first-child {
     font-size: 10px;
   }
 }
+
+.run8 .row,
+#zoom8,
+.control7 {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.run8 label,
+#zoom8 label {
+  min-width: 0;
+  flex: 1 1 85px;
+  font-size: 11px;
+}
+.run8 label:first-child {
+  flex-basis: 145px;
+}
+.run8 input,
+.run8 select,
+#zoom8 input,
+#zoom8 select {
+  width: 100%;
+  display: block;
+}
+#presets8 button {
+  padding: 5px 7px;
+  flex: auto;
+}
+#status8 {
+  white-space: pre-line;
+  font: 12px/1.55 monospace;
+  color: #9ee6db;
+}
+#progress8 {
+  width: 100%;
+  accent-color: #5bdecf;
+}
+#headline .healthmetrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

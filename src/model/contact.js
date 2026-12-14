@@ -188,7 +188,25 @@ function event(s, a, b, loc, type, now, d) {
     bands: Array(s.c.bands.length + 1).fill(0),
   };
 }
+// Keep a numeric index alongside the serializable object. Map preserves
+// insertion order for simultaneous closures, including after restore.
+const indexes = new WeakMap();
+function pairId(a, b, type) {
+  const sum = a + b;
+  return sum * (sum + 1) + 2 * b + Number(type === "near");
+}
+function indexFor(s) {
+  let map = indexes.get(s.active);
+  if (!map) {
+    map = new Map();
+    for (const e of Object.values(s.active))
+      map.set(pairId(e.a, e.b, e.type), e);
+    indexes.set(s.active, map);
+  }
+  return map;
+}
 function close(s, k, e) {
+  indexes.get(s.active)?.delete(pairId(e.a, e.b, e.type));
   if (e.duration >= s.c.minimum) store(s, e);
   delete s.active[k];
 }
@@ -199,9 +217,9 @@ function addMinutes(record, start, end) {
     start = boundary;
   }
 }
-function sample(s, a, b, loc, type, now, d, dt) {
-  const k = (type === "near" ? "n" : "s") + a.i + "-" + b.i;
-  let e = s.active[k];
+function sample(s, a, b, loc, type, now, d, dt, index) {
+  const id = pairId(a.i, b.i, type);
+  let e = index.get(id);
   const start = now - dt;
   if (
     e &&
@@ -213,10 +231,14 @@ function sample(s, a, b, loc, type, now, d, dt) {
       e.modes[1] !== b.mode ||
       start - e.end > s.c.gap)
   ) {
-    close(s, k, e);
+    close(s, (type === "near" ? "n" : "s") + a.i + "-" + b.i, e);
     e = null;
   }
-  if (!e) e = s.active[k] = event(s, a, b, loc, type, start, d);
+  if (!e) {
+    const k = (type === "near" ? "n" : "s") + a.i + "-" + b.i;
+    e = s.active[k] = event(s, a, b, loc, type, start, d);
+    index.set(id, e);
+  }
   if (start > e.end) (e.gaps ??= []).push([e.end, start]);
   e.end = now;
   e.min = Math.min(e.min, d);
@@ -280,7 +302,8 @@ export function clearSight(p, q, sites) {
   }
   return true;
 }
-export function sampleContacts(w, onNear = null) {
+export function sampleContacts(w, onNear = null, active = w.agents) {
+  const index = indexFor(w.contacts);
   const s = w.contacts,
     now = w.minute,
     c = s.c,
@@ -294,17 +317,17 @@ export function sampleContacts(w, onNear = null) {
     size = c.radius;
   function pair(a, b, p, q, shared) {
     const d = Math.hypot(p.x - q.x, p.z - q.z);
-    if (shared) sample(s, a, b, p, "shared", now, d, dt);
+    if (shared) sample(s, a, b, p, "shared", now, d, dt, index);
     if (
       d <= size &&
       (shared || size <= 5 || clearSight(p, q, w.island.places))
     ) {
-      sample(s, a, b, p, "near", now, d, dt);
+      sample(s, a, b, p, "near", now, d, dt, index);
       if (w.air) near(w, a, b, dt);
       onNear?.(a, b, dt);
     }
   }
-  for (const b of w.agents) {
+  for (const b of active) {
     if (b.away || b.mode === "dead") continue;
     const q = position(b, w.island);
     const pos = (s.positions[b.i] ??= {});
@@ -329,9 +352,9 @@ export function sampleContacts(w, onNear = null) {
       grid.get(k).push([b, q]);
     }
   }
-  for (const k in s.active) {
-    const e = s.active[k];
-    if (now - e.end > c.gap) close(s, k, e);
+  for (const e of index.values()) {
+    if (now - e.end > c.gap)
+      close(s, (e.type === "near" ? "n" : "s") + e.a + "-" + e.b, e);
   }
 }
 export function recordInteraction(w, a, b, kind) {

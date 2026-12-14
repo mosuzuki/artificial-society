@@ -171,6 +171,8 @@ test("open stocks, origins, deaths, ledgers and daily files agree with individua
     seats: 32,
     external: "high",
     disease: {
+      latent: 120,
+      infectious: 720, // Short course to exercise deaths within 2300 ticks.
       chance: 0,
       symptoms: 1,
       moderate: 1,

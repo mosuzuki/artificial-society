@@ -1,0 +1,320 @@
+{
+  "base": "ed9ed13",
+  "before": [
+    {
+      "day": 1,
+      "ms": 21747,
+      "tps": 132,
+      "heap": 547473944,
+      "bytes": 89154754,
+      "balance": 0,
+      "days": 2,
+      "hash": "5c8c3f448b6f9a8d2ebb0d340e2ea286d238711feec59b52884444ce3e5485bb"
+    },
+    {
+      "day": 1,
+      "ms": 194,
+      "tps": 14847,
+      "heap": 13620408,
+      "bytes": 874316,
+      "balance": 0,
+      "days": 2,
+      "hash": "7208aca914ead8ade316862c25ad93c3816f0ce376a874f181a6cdd24833506d"
+    },
+    {
+      "day": 7,
+      "ms": 799,
+      "tps": 25239,
+      "heap": 31468736,
+      "bytes": 1495090,
+      "balance": 0,
+      "days": 8,
+      "hash": "1f53792d50ea0beb8b55e88b3afb66f30a9fb680fa309933b8e599ab4f0a879b"
+    },
+    {
+      "day": 30,
+      "ms": 3020,
+      "tps": 28613,
+      "heap": 68627920,
+      "bytes": 3318493,
+      "balance": 0,
+      "days": 31,
+      "hash": "842ed8a0c0ff7f268247f36165a89747339fcd7e0e40c49492af5ef70cf4580d"
+    },
+    {
+      "day": 100,
+      "ms": 11425,
+      "tps": 25208,
+      "heap": 45550056,
+      "bytes": 6275578,
+      "balance": 0,
+      "days": 101,
+      "hash": "9e08d691515aaf12ea6d3b8630f43db0c143414c16fadae686566e82f0a1bac3"
+    },
+    {
+      "day": 365,
+      "ms": 36572,
+      "tps": 28743,
+      "heap": 112595224,
+      "bytes": 13143672,
+      "balance": 0,
+      "days": 366,
+      "hash": "5564e6ad38d8d9a78b7e8befd307bc07e5f01a7a1c8a3f4ccd1e68a971a32dde"
+    }
+  ],
+  "after": [
+    {
+      "day": 1,
+      "ms": 23032,
+      "tps": 125,
+      "heap": 518252472,
+      "bytes": 89154754,
+      "balance": 0,
+      "days": 2,
+      "hash": "5c8c3f448b6f9a8d2ebb0d340e2ea286d238711feec59b52884444ce3e5485bb"
+    },
+    {
+      "day": 1,
+      "ms": 294,
+      "tps": 9791,
+      "heap": 15866000,
+      "bytes": 874316,
+      "balance": 0,
+      "days": 2,
+      "hash": "7208aca914ead8ade316862c25ad93c3816f0ce376a874f181a6cdd24833506d"
+    },
+    {
+      "day": 7,
+      "ms": 966,
+      "tps": 20874,
+      "heap": 22354840,
+      "bytes": 1495090,
+      "balance": 0,
+      "days": 8,
+      "hash": "1f53792d50ea0beb8b55e88b3afb66f30a9fb680fa309933b8e599ab4f0a879b"
+    },
+    {
+      "day": 30,
+      "ms": 2957,
+      "tps": 29214,
+      "heap": 52283880,
+      "bytes": 3318493,
+      "balance": 0,
+      "days": 31,
+      "hash": "842ed8a0c0ff7f268247f36165a89747339fcd7e0e40c49492af5ef70cf4580d"
+    },
+    {
+      "day": 100,
+      "ms": 11437,
+      "tps": 25181,
+      "heap": 115514488,
+      "bytes": 6275578,
+      "balance": 0,
+      "days": 101,
+      "hash": "9e08d691515aaf12ea6d3b8630f43db0c143414c16fadae686566e82f0a1bac3"
+    },
+    {
+      "day": 365,
+      "ms": 35936,
+      "tps": 29252,
+      "heap": 187364416,
+      "bytes": 13143672,
+      "balance": 0,
+      "days": 366,
+      "hash": "5564e6ad38d8d9a78b7e8befd307bc07e5f01a7a1c8a3f4ccd1e68a971a32dde"
+    }
+  ],
+  "intermediate": [
+    {
+      "day": 1,
+      "ms": 21747,
+      "tps": 132,
+      "heap": 547473944,
+      "bytes": 89154754,
+      "balance": 0,
+      "days": 2,
+      "hash": "5c8c3f448b6f9a8d2ebb0d340e2ea286d238711feec59b52884444ce3e5485bb"
+    },
+    {
+      "day": 1,
+      "ms": 15152,
+      "tps": 190,
+      "heap": 549269144,
+      "bytes": 89154754,
+      "balance": 0,
+      "days": 2,
+      "hash": "5c8c3f448b6f9a8d2ebb0d340e2ea286d238711feec59b52884444ce3e5485bb"
+    },
+    {
+      "day": 1,
+      "ms": 194,
+      "tps": 14847,
+      "heap": 13620408,
+      "bytes": 874316,
+      "balance": 0,
+      "days": 2,
+      "hash": "7208aca914ead8ade316862c25ad93c3816f0ce376a874f181a6cdd24833506d"
+    },
+    {
+      "day": 7,
+      "ms": 799,
+      "tps": 25239,
+      "heap": 31468736,
+      "bytes": 1495090,
+      "balance": 0,
+      "days": 8,
+      "hash": "1f53792d50ea0beb8b55e88b3afb66f30a9fb680fa309933b8e599ab4f0a879b"
+    },
+    {
+      "day": 30,
+      "ms": 3020,
+      "tps": 28613,
+      "heap": 68627920,
+      "bytes": 3318493,
+      "balance": 0,
+      "days": 31,
+      "hash": "842ed8a0c0ff7f268247f36165a89747339fcd7e0e40c49492af5ef70cf4580d"
+    },
+    {
+      "day": 100,
+      "ms": 11425,
+      "tps": 25208,
+      "heap": 45550056,
+      "bytes": 6275578,
+      "balance": 0,
+      "days": 101,
+      "hash": "9e08d691515aaf12ea6d3b8630f43db0c143414c16fadae686566e82f0a1bac3"
+    },
+    {
+      "day": 365,
+      "ms": 36572,
+      "tps": 28743,
+      "heap": 112595224,
+      "bytes": 13143672,
+      "balance": 0,
+      "days": 366,
+      "hash": "5564e6ad38d8d9a78b7e8befd307bc07e5f01a7a1c8a3f4ccd1e68a971a32dde"
+    },
+    {
+      "day": 1,
+      "ms": 187,
+      "tps": 15442,
+      "heap": 20340352,
+      "bytes": 874316,
+      "balance": 0,
+      "days": 2,
+      "hash": "7208aca914ead8ade316862c25ad93c3816f0ce376a874f181a6cdd24833506d"
+    },
+    {
+      "day": 7,
+      "ms": 825,
+      "tps": 24445,
+      "heap": 30627736,
+      "bytes": 1495090,
+      "balance": 0,
+      "days": 8,
+      "hash": "1f53792d50ea0beb8b55e88b3afb66f30a9fb680fa309933b8e599ab4f0a879b"
+    },
+    {
+      "day": 30,
+      "ms": 3060,
+      "tps": 28231,
+      "heap": 66798936,
+      "bytes": 3318493,
+      "balance": 0,
+      "days": 31,
+      "hash": "842ed8a0c0ff7f268247f36165a89747339fcd7e0e40c49492af5ef70cf4580d"
+    },
+    {
+      "day": 100,
+      "ms": 11278,
+      "tps": 25537,
+      "heap": 79924016,
+      "bytes": 6275578,
+      "balance": 0,
+      "days": 101,
+      "hash": "9e08d691515aaf12ea6d3b8630f43db0c143414c16fadae686566e82f0a1bac3"
+    },
+    {
+      "day": 365,
+      "ms": 43073,
+      "tps": 24405,
+      "heap": 139036376,
+      "bytes": 13143672,
+      "balance": 0,
+      "days": 366,
+      "hash": "5564e6ad38d8d9a78b7e8befd307bc07e5f01a7a1c8a3f4ccd1e68a971a32dde"
+    }
+  ],
+  "browser": "launch Running · Headless · MAX · Day 0.19 / 365 · 0.05%\nElapsed 00:00:00 · ETA —\nActual — \ncompleted 36.63518238067627 Completed · Headless · MAX · Day 365.00 / 365 · 100.00%\nElapsed 00:00:36 · ETA 00:00:00\nActual 4841.1× · 29046.4 ticks/s On island\n10\nNew today\n0\nInfected now\n0\nEver infected\n2\nIn hospital\n0\nAdmissions total\n0\nDeaths\n0\nImmune %\n0\nVaccinated %\n0\n\nNominal R₀ 2.5 · 365 days elapsed · Run complete 69006234\n365 ok []\n",
+  "modes": "Visual [6.836, 17, 93669653, 1, True]\nFast [1.163899999999907, 5, 98988619, 2, True]\nMAX [0.16220000000018625, 0, 101697925, 3, True]\nRepetition From tick 2880 · 2 runs × 2 days · 0 ended\nStopped · Visual · 1000× · Day 27.26 · Unlimited\nElapsed 00:00:07\nActual 734.6× · 4407.3 ticks/s\nok\n",
+  "openRegression": {
+    "frames": 28,
+    "seconds": 5.1841999999999535,
+    "heapBytes": 31631682,
+    "fps": 5.401026194977094,
+    "browser": "131.0.6778.0",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "initialPopulation": 1000,
+    "outcomes": {
+      "present": 72,
+      "registered": 60,
+      "visitorsOnIsland": 16,
+      "absent": 4,
+      "dead": 0,
+      "offshoreCases": 0,
+      "vaccinated": 33,
+      "unvaccinated": 39,
+      "coverage": 0.4583333333333333,
+      "balance": 0,
+      "ever": 6,
+      "infections": 6,
+      "current": 6,
+      "peak": 6,
+      "activeHours": 24,
+      "waves": 1,
+      "planned": 16,
+      "denied": 0,
+      "doses": 36,
+      "decisionsFiltered": 0,
+      "day": null,
+      "people": 76,
+      "outings": 76,
+      "facilityUsers": 76,
+      "busUsers": 72,
+      "airUsers": 20,
+      "distance": 220258.5033077891,
+      "workMinutes": 22690.5,
+      "socialMinutes": 7183,
+      "nearPairs": 181,
+      "nearMinutes": 12820,
+      "arrivals": 16,
+      "departures": 4,
+      "external": 3,
+      "local": 0,
+      "initialCases": 3,
+      "metresPerPerson": 2898.1382014182777,
+      "partners": 4.7631578947368425
+    },
+    "restoreMatched": true,
+    "tick": 2880,
+    "charts": 5,
+    "arms": 5,
+    "mobileWidth": 390
+  },
+  "paired": [
+    {
+      "ms": 28931.860482000004,
+      "cpu": 34715.063,
+      "hash": "5c8c3f448b6f9a8d2ebb0d340e2ea286d238711feec59b52884444ce3e5485bb"
+    },
+    {
+      "ms": 23117.137888,
+      "cpu": 26901.266,
+      "hash": "5c8c3f448b6f9a8d2ebb0d340e2ea286d238711feec59b52884444ce3e5485bb"
+    }
+  ]
+}

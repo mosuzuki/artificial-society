@@ -1,3 +1,4 @@
+import { runDays, maxTicks } from "./duration.js";
 import { Simulation } from "./model/engine.js";
 import { introduce, profile } from "./model/disease.js";
 import {
@@ -43,7 +44,7 @@ export function design(policy = defaults) {
 export function experiment({
   population = 1000,
   seed = 42,
-  hours = 48,
+  hours = 2400,
   stayDays = 1,
   flights = 3,
   seats = 12,
@@ -54,9 +55,8 @@ export function experiment({
   island = {},
 } = {}) {
   if (
-    !Number.isInteger(hours) ||
-    hours < 1 ||
-    hours > 336 ||
+    (hours !== null &&
+      (!Number.isInteger(hours) || hours < 1 || hours * 120 > maxTicks)) ||
     population > 3000 ||
     initial > population
   )
@@ -68,7 +68,7 @@ export function experiment({
     air: { stayDays, flights, seats, external, policies },
   });
   introduce(w, initial, disease);
-  w.untilTick = hours * 120;
+  w.untilTick = hours === null ? null : hours * 120;
   w.air.peak = initial;
   return w;
 }
@@ -189,11 +189,13 @@ export function compare(
   arms = design(),
   repeats = 1,
   progress = () => {},
+  reportDay,
 ) {
   if (!Number.isInteger(repeats) || repeats < 1 || repeats > 10)
     throw Error("Choose 1–10 repetitions");
   const rows = [],
     steps = spec.hours * 120;
+  if (!steps) throw Error("Comparisons require a finite duration.");
   for (let i = 0; i < repeats; i++) {
     const seed = (spec.seed + Math.imul(i, 2654435761)) >>> 0;
     const root = experiment({ ...spec, seed, policies: {} });
@@ -201,7 +203,7 @@ export function compare(
     for (const k of Object.keys(labels)) {
       const w = fork(cp, k + "-" + (i + 1));
       configurePolicies(w, k === "A" ? defaults : arms[k]);
-      w.run(steps);
+      runDays(w, steps, reportDay);
       const s = w.air,
         values = outcomes(w);
       if (values.balance !== 0) throw Error("Population balance mismatch");

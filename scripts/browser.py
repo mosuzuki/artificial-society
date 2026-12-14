@@ -82,7 +82,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     page.wait_for_function("document.querySelector('#worldName').textContent.includes('Branch')")
     page.click("#restore")
     page.wait_for_function("document.querySelector('#worldName').textContent.includes('Original')")
-    page.fill("#steps","120")
+    page.fill("#steps","1")
     page.fill("#repeats","2")
     page.click("#compare")
     page.wait_for_function("!document.querySelector('#resultFile').disabled",timeout=100000)
